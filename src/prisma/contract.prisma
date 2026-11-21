@@ -1,0 +1,1250 @@
+// use prisma-8
+
+
+// use prisma-8
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  BLOCKED
+}
+
+enum HostVerificationStatus {
+  NOT_SUBMITTED
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum MonetizationStatus {
+  NOT_STARTED
+  QUALIFYING
+  QUALIFICATION_COMPLETED
+  PENDING_APPROVAL
+  ACTIVE
+  SUSPENDED
+}
+
+enum CallType {
+  AUDIO
+  VIDEO
+}
+
+enum CallStatus {
+  REQUESTED
+  ACCEPTED
+  CONNECTING
+  ACTIVE
+  COMPLETED
+  REJECTED
+  MISSED
+  CANCELLED
+  FAILED
+}
+
+enum CallBillingMode {
+  FREE_QUALIFICATION
+  PAID
+}
+
+enum CallEventType {
+  REQUESTED
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  ROOM_CREATED
+  PARTICIPANT_JOINED
+  PARTICIPANT_LEFT
+  BILLING_STARTED
+  BILLING_CHARGED
+  LOW_BALANCE
+  RECONNECTED
+  COMPLETED
+  FAILED
+}
+
+enum ParticipantRole {
+  CUSTOMER
+  HOST
+}
+
+enum CoinBucket {
+  PURCHASED
+  BONUS
+}
+
+enum CoinTransactionType {
+  PURCHASE
+  BONUS_CREDIT
+  PROMOTIONAL_CREDIT
+  CALL_CHARGE
+  REFUND
+  EXPIRY
+  ADMIN_ADJUSTMENT
+  REVERSAL
+}
+
+enum CoinPackageStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+}
+
+enum PaymentStatus {
+  CREATED
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum RefundStatus {
+  REQUESTED
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  REJECTED
+}
+
+enum FinancialAccountType {
+  ASSET
+  LIABILITY
+  REVENUE
+  EXPENSE
+  EQUITY
+}
+
+enum JournalStatus {
+  POSTED
+  REVERSED
+}
+
+enum HostEarningStatus {
+  PENDING
+  AVAILABLE
+  PROCESSING
+  PAID
+  REVERSED
+}
+
+enum PayoutStatus {
+  REQUESTED
+  UNDER_REVIEW
+  APPROVED
+  PROCESSING
+  PAID
+  REJECTED
+  FAILED
+}
+
+enum ReportStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum NotificationType {
+  CALL_REQUEST
+  CALL_ACCEPTED
+  CALL_MISSED
+  CALL_ENDED
+  LOW_BALANCE
+  COINS_PURCHASED
+  QUALIFICATION_PROGRESS
+  QUALIFICATION_COMPLETED
+  MONETIZATION_APPROVED
+  EARNING_RECEIVED
+  PAYOUT_UPDATED
+  ACCOUNT_UPDATE
+  SYSTEM
+}
+
+
+// ============================================================
+// USERS
+// ============================================================
+
+model User {
+  id             String     @id @onCreate(cuid(2))
+  clerkUserId    String     @unique
+
+  name           String
+  email          String?    @unique
+  phone          String?    @unique
+  dateOfBirth    DateTime?
+  ageVerifiedAt  DateTime?
+
+  role           UserRole   @default(CUSTOMER)
+  status         UserStatus @default(PENDING)
+
+  hostProfile    HostProfile?
+  coinWallet     CoinWallet?
+
+  customerCalls  CallSession[] @relation("CustomerCalls")
+  participants   CallParticipant[]
+
+  payments       PaymentOrder[]
+  devices        UserDevice[]
+  notifications  Notification[]
+
+  ratingsGiven   CallRating[] @relation("CustomerRatings")
+
+  blocksCreated  UserBlock[] @relation("Blocker")
+  blocksReceived UserBlock[] @relation("Blocked")
+
+  reportsMade    UserReport[] @relation("Reporter")
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([role, status])
+  @@index([createdAt])
+}
+
+
+// ============================================================
+// HOST PROFILE
+// ============================================================
+
+model HostProfile {
+  id                 String @id @onCreate(cuid(2))
+  userId             String @unique
+
+  bio                String?
+  profileImage       String?
+  gender             String?
+  languages          String[] @default([])
+
+  verificationStatus HostVerificationStatus @default(NOT_SUBMITTED)
+  isApproved         Boolean @default(false)
+
+  isOnline           Boolean @default(false)
+  lastHeartbeatAt    DateTime?
+
+  averageRating      NumericString(4, 2) @default(0)
+  totalRatings       Int @default(0)
+
+  user               User @relation(fields: [userId], references: [id])
+
+  verificationDocs   HostVerificationDocument[]
+  qualification      HostQualification?
+
+  categories         HostCategory[]
+  pricings           HostPricing[]
+
+  calls              CallSession[] @relation("HostCalls")
+  earnings           HostEarning[]
+  payoutDestinations PayoutDestination[]
+  payoutRequests     PayoutRequest[]
+
+  ratingsReceived    CallRating[] @relation("HostRatings")
+  reportsReceived    UserReport[] @relation("ReportedHost")
+
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([isApproved, isOnline])
+  @@index([verificationStatus])
+}
+
+
+// ============================================================
+// HOST VERIFICATION
+// ============================================================
+
+model HostVerificationDocument {
+  id          String @id @onCreate(cuid(2))
+  hostId      String
+
+  documentType String
+  storageKey   String
+  documentHash String?
+
+  status       HostVerificationStatus @default(PENDING)
+
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  remarks      String?
+
+  host         HostProfile @relation(
+    fields: [hostId],
+    references: [id]
+  )
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([hostId, status])
+}
+
+
+// ============================================================
+// HOST QUALIFICATION
+// ============================================================
+
+model HostQualification {
+  id               String @id @onCreate(cuid(2))
+  hostId           String @unique
+
+  requiredSeconds  Int @default(3600)
+  completedSeconds Int @default(0)
+
+  status           MonetizationStatus @default(NOT_STARTED)
+
+  startedAt        DateTime?
+  completedAt      DateTime?
+  approvedAt       DateTime?
+  approvedBy       String?
+
+  host             HostProfile @relation(
+    fields: [hostId],
+    references: [id]
+  )
+
+  entries          HostQualificationEntry[]
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([status])
+}
+
+model HostQualificationEntry {
+  id              String @id @onCreate(cuid(2))
+
+  qualificationId String
+  callId          String @unique
+
+  eligibleSeconds Int
+  verifiedAt      DateTime
+
+  qualification   HostQualification @relation(
+    fields: [qualificationId],
+    references: [id]
+  )
+
+  call            CallSession @relation(
+    fields: [callId],
+    references: [id]
+  )
+
+  createdAt       DateTime @default(now())
+
+  @@index([qualificationId, verifiedAt])
+}
+
+
+// ============================================================
+// CATEGORIES
+// ============================================================
+
+model Category {
+  id          String @id @onCreate(cuid(2))
+  name        String @unique
+  slug        String @unique
+  description String?
+  isActive    Boolean @default(true)
+  sortOrder   Int @default(0)
+
+  hosts       HostCategory[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @onCreate(now()) @onUpdate(now())
+}
+
+model HostCategory {
+  id         String @id @onCreate(cuid(2))
+
+  hostId     String
+  categoryId String
+
+  host       HostProfile @relation(
+    fields: [hostId],
+    references: [id]
+  )
+
+  category   Category @relation(
+    fields: [categoryId],
+    references: [id]
+  )
+
+  @@unique([hostId, categoryId])
+  @@index([categoryId])
+}
+
+
+// ============================================================
+// ADMIN-CONTROLLED HOST PRICING
+// ============================================================
+
+model HostPricing {
+  id                   String @id @onCreate(cuid(2))
+  hostId               String
+
+  audioRateCoins       BigInt
+  videoRateCoins       BigInt
+
+  commissionBps        Int @default(3000)
+
+  isActive             Boolean @default(true)
+
+  effectiveFrom        DateTime @default(now())
+  effectiveUntil       DateTime?
+
+  configuredByAdminId  String?
+
+  host                 HostProfile @relation(
+    fields: [hostId],
+    references: [id]
+  )
+
+  createdAt            DateTime @default(now())
+
+  @@index([hostId, isActive, effectiveFrom])
+}
+
+
+// ============================================================
+// CALL SESSIONS
+// ============================================================
+
+model CallSession {
+  id                    String @id @onCreate(cuid(2))
+
+  customerId            String
+  hostId                String
+
+  callType              CallType
+  status                CallStatus @default(REQUESTED)
+  billingMode           CallBillingMode
+
+  livekitRoomName       String? @unique
+
+  // Immutable pricing snapshots
+  ratePerMinuteCoins    BigInt
+  coinValuePaise        BigInt @default(100)
+  commissionBps         Int
+
+  billingIntervalSec    Int @default(60)
+
+  requestedAt           DateTime @default(now())
+  acceptedAt            DateTime?
+  connectedAt           DateTime?
+  endedAt               DateTime?
+
+  durationSeconds       Int @default(0)
+  billedIntervals       Int @default(0)
+
+  totalChargedCoins     BigInt @default(0)
+  paidCoinsCharged      BigInt @default(0)
+  bonusCoinsCharged     BigInt @default(0)
+
+  grossAmountPaise      BigInt @default(0)
+  hostEarningsPaise     BigInt @default(0)
+  platformRevenuePaise  BigInt @default(0)
+
+  endReason             String?
+
+  idempotencyKey        String @unique
+
+  customer              User @relation(
+    "CustomerCalls",
+    fields: [customerId],
+    references: [id]
+  )
+
+  host                  HostProfile @relation(
+    "HostCalls",
+    fields: [hostId],
+    references: [id]
+  )
+
+  participants          CallParticipant[]
+  events                CallEvent[]
+  charges               CallCharge[]
+
+  qualificationEntry    HostQualificationEntry?
+  earning               HostEarning?
+  rating                CallRating?
+
+  coinEntries           CoinLedgerEntry[]
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([customerId, createdAt])
+  @@index([hostId, status])
+  @@index([status, connectedAt])
+  @@index([billingMode, status])
+}
+
+
+// ============================================================
+// CALL PARTICIPANTS AND CONNECTION INTERVALS
+// ============================================================
+
+model CallParticipant {
+  id          String @id @onCreate(cuid(2))
+
+  callId      String
+  userId      String
+  role        ParticipantRole
+
+  joinedAt    DateTime?
+  leftAt      DateTime?
+
+  call        CallSession @relation(
+    fields: [callId],
+    references: [id]
+  )
+
+  user        User @relation(
+    fields: [userId],
+    references: [id]
+  )
+
+  intervals   CallConnectionInterval[]
+
+  @@unique([callId, userId])
+  @@index([userId, joinedAt])
+}
+
+model CallConnectionInterval {
+  id             String @id @onCreate(cuid(2))
+
+  participantId  String
+
+  joinedAt       DateTime
+  leftAt         DateTime?
+  durationSeconds Int @default(0)
+
+  verified       Boolean @default(false)
+  sourceEventId  String?
+
+  participant    CallParticipant @relation(
+    fields: [participantId],
+    references: [id]
+  )
+
+  createdAt      DateTime @default(now())
+
+  @@index([participantId, joinedAt])
+}
+
+
+// ============================================================
+// CALL EVENTS
+// ============================================================
+
+model CallEvent {
+  id          String @id @onCreate(cuid(2))
+
+  callId      String
+  eventType   CallEventType
+
+  metadata    Json?
+  eventKey    String? @unique
+
+  occurredAt  DateTime @default(now())
+
+  call        CallSession @relation(
+    fields: [callId],
+    references: [id]
+  )
+
+  @@index([callId, occurredAt])
+}
+
+
+// ============================================================
+// CALL BILLING RECORDS
+// ============================================================
+
+model CallCharge {
+  id                  String @id @onCreate(cuid(2))
+
+  callId              String
+  intervalNumber      Int
+
+  coinsCharged        BigInt
+  paidCoinsCharged    BigInt
+  bonusCoinsCharged   BigInt
+
+  grossAmountPaise    BigInt
+  hostAmountPaise     BigInt
+  platformAmountPaise BigInt
+
+  journalId           String @unique
+
+  chargedAt           DateTime @default(now())
+
+  call                CallSession @relation(
+    fields: [callId],
+    references: [id]
+  )
+
+  journal             JournalTransaction @relation(
+    fields: [journalId],
+    references: [id]
+  )
+
+  @@unique([callId, intervalNumber])
+  @@index([chargedAt])
+}
+
+
+// ============================================================
+// COIN WALLET
+// ============================================================
+
+model CoinWallet {
+  id              String @id @onCreate(cuid(2))
+  userId          String @unique
+
+  purchasedCoins  BigInt @default(0)
+  bonusCoins      BigInt @default(0)
+
+  user            User @relation(
+    fields: [userId],
+    references: [id]
+  )
+
+  lots            CoinLot[]
+  transactions    CoinLedgerEntry[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @onCreate(now()) @onUpdate(now())
+}
+
+
+// ============================================================
+// COIN LOTS
+// ============================================================
+
+model CoinLot {
+  id                  String @id @onCreate(cuid(2))
+
+  walletId            String
+
+  bucket              CoinBucket
+
+  originalCoins       BigInt
+  remainingCoins      BigInt
+
+  sourceType          String
+  sourceId            String?
+
+  expiresAt           DateTime?
+
+  wallet              CoinWallet @relation(
+    fields: [walletId],
+    references: [id]
+  )
+
+  transactions        CoinLedgerEntry[]
+  paymentOrder        PaymentOrder? @relation(
+    fields: [sourcePaymentOrderId],
+    references: [id]
+  )
+
+  sourcePaymentOrderId String?
+
+  createdAt           DateTime @default(now())
+
+  @@index([walletId, bucket, expiresAt])
+}
+
+
+// ============================================================
+// COIN TRANSACTION LEDGER
+// ============================================================
+
+model CoinLedgerEntry {
+  id              String @id @onCreate(cuid(2))
+
+  walletId        String
+  lotId           String?
+  callId          String?
+
+  bucket          CoinBucket
+  type            CoinTransactionType
+
+  // Positive = credit, negative = debit.
+  deltaCoins      BigInt
+
+  referenceType   String?
+  referenceId     String?
+
+  idempotencyKey  String @unique
+
+  wallet          CoinWallet @relation(
+    fields: [walletId],
+    references: [id]
+  )
+
+  lot             CoinLot? @relation(
+    fields: [lotId],
+    references: [id]
+  )
+
+  call            CallSession? @relation(
+    fields: [callId],
+    references: [id]
+  )
+
+  createdAt       DateTime @default(now())
+
+  @@index([walletId, createdAt])
+  @@index([callId])
+  @@index([referenceType, referenceId])
+}
+
+
+// ============================================================
+// COIN PACKAGES
+// ============================================================
+
+model CoinPackage {
+  id              String @id @onCreate(cuid(2))
+
+  name            String
+  description     String?
+
+  pricePaise      BigInt
+  baseCoins       BigInt
+  bonusCoins      BigInt @default(0)
+
+  currency        String @default("INR")
+
+  status          CoinPackageStatus @default(DRAFT)
+
+  sortOrder       Int @default(0)
+
+  payments        PaymentOrder[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([status, sortOrder])
+}
+
+
+// ============================================================
+// PAYMENT ORDERS
+// ============================================================
+
+model PaymentOrder {
+  id                  String @id @onCreate(cuid(2))
+
+  userId              String
+  packageId           String
+
+  provider            String
+  providerOrderId     String? @unique
+  providerPaymentId   String? @unique
+
+  amountPaise         BigInt
+  purchasedCoins      BigInt
+  bonusCoins          BigInt @default(0)
+
+  currency            String @default("INR")
+
+  status              PaymentStatus @default(CREATED)
+
+  idempotencyKey      String @unique
+
+  succeededAt         DateTime?
+
+  user                User @relation(
+    fields: [userId],
+    references: [id]
+  )
+
+  package             CoinPackage @relation(
+    fields: [packageId],
+    references: [id]
+  )
+
+  coinLots            CoinLot[]
+  refunds             Refund[]
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+
+// ============================================================
+// PAYMENT WEBHOOK EVENTS
+// ============================================================
+
+model PaymentWebhookEvent {
+  id                  String @id @onCreate(cuid(2))
+
+  provider            String
+  providerEventId     String
+  eventType           String
+
+  payload             Json
+
+  signatureVerified   Boolean @default(false)
+  processedAt         DateTime?
+  processingError     String?
+
+  createdAt           DateTime @default(now())
+
+  @@unique([provider, providerEventId])
+  @@index([processedAt])
+}
+
+
+// ============================================================
+// FINANCIAL ACCOUNTING
+// ============================================================
+
+model FinancialAccount {
+  id              String @id @onCreate(cuid(2))
+
+  accountCode     String @unique
+  name            String
+
+  type            FinancialAccountType
+
+  ownerUserId     String?
+  currency        String @default("INR")
+
+  entries         LedgerEntry[]
+
+  createdAt       DateTime @default(now())
+
+  @@index([ownerUserId, type])
+}
+
+model JournalTransaction {
+  id              String @id @onCreate(cuid(2))
+
+  idempotencyKey  String @unique
+
+  sourceType      String
+  sourceId        String
+
+  description     String?
+  status          JournalStatus @default(POSTED)
+
+  reversalOfId    String? @unique
+
+  entries         LedgerEntry[]
+  callCharge      CallCharge?
+
+  createdAt       DateTime @default(now())
+
+  @@index([sourceType, sourceId])
+  @@index([createdAt])
+}
+
+model LedgerEntry {
+  id              String @id @onCreate(cuid(2))
+
+  journalId       String
+  accountId       String
+
+  debitPaise      BigInt @default(0)
+  creditPaise     BigInt @default(0)
+
+  journal         JournalTransaction @relation(
+    fields: [journalId],
+    references: [id]
+  )
+
+  account         FinancialAccount @relation(
+    fields: [accountId],
+    references: [id]
+  )
+
+  createdAt       DateTime @default(now())
+
+  @@index([journalId])
+  @@index([accountId, createdAt])
+}
+
+
+// ============================================================
+// HOST EARNINGS
+// ============================================================
+
+model HostEarning {
+  id                  String @id @onCreate(cuid(2))
+
+  hostId              String
+  callId              String @unique
+
+  grossAmountPaise    BigInt
+  commissionPaise    BigInt
+  netAmountPaise      BigInt
+
+  status              HostEarningStatus @default(PENDING)
+
+  availableAt         DateTime?
+  paidAt              DateTime?
+
+  host                HostProfile @relation(
+    fields: [hostId],
+    references: [id]
+  )
+
+  call                CallSession @relation(
+    fields: [callId],
+    references: [id]
+  )
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([hostId, status, createdAt])
+}
+
+
+// ============================================================
+// PAYOUT DESTINATIONS
+// ============================================================
+
+model PayoutDestination {
+  id                  String @id @onCreate(cuid(2))
+
+  hostId              String
+
+  destinationType     String
+  providerAccountId   String?
+
+  maskedIdentifier    String
+
+  isVerified          Boolean @default(false)
+  isActive            Boolean @default(true)
+
+  host                HostProfile @relation(
+    fields: [hostId],
+    references: [id]
+  )
+
+  payouts             PayoutRequest[]
+
+  createdAt           DateTime @default(now())
+
+  @@index([hostId, isActive])
+}
+
+
+// ============================================================
+// PAYOUT REQUESTS
+// ============================================================
+
+model PayoutRequest {
+  id                  String @id @onCreate(cuid(2))
+
+  hostId              String
+  destinationId       String
+
+  amountPaise         BigInt
+  currency            String @default("INR")
+
+  status              PayoutStatus @default(REQUESTED)
+
+  providerPayoutId    String? @unique
+
+  idempotencyKey      String @unique
+
+  failureReason       String?
+  reviewedBy          String?
+  processedAt         DateTime?
+
+  host                HostProfile @relation(
+    fields: [hostId],
+    references: [id]
+  )
+
+  destination         PayoutDestination @relation(
+    fields: [destinationId],
+    references: [id]
+  )
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([hostId, status, createdAt])
+}
+
+
+// ============================================================
+// PAYOUT WEBHOOKS
+// ============================================================
+
+model PayoutWebhookEvent {
+  id                String @id @onCreate(cuid(2))
+
+  provider          String
+  providerEventId   String
+  eventType         String
+
+  payload           Json
+
+  signatureVerified Boolean @default(false)
+  processedAt       DateTime?
+
+  createdAt         DateTime @default(now())
+
+  @@unique([provider, providerEventId])
+}
+
+
+// ============================================================
+// REFUNDS
+// ============================================================
+
+model Refund {
+  id                  String @id @onCreate(cuid(2))
+
+  paymentOrderId      String
+
+  amountPaise         BigInt
+
+  providerRefundId    String? @unique
+
+  reason              String?
+  status              RefundStatus @default(REQUESTED)
+
+  idempotencyKey      String @unique
+
+  paymentOrder        PaymentOrder @relation(
+    fields: [paymentOrderId],
+    references: [id]
+  )
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([paymentOrderId, status])
+}
+
+
+// ============================================================
+// RATINGS AND REVIEWS
+// ============================================================
+
+model CallRating {
+  id          String @id @onCreate(cuid(2))
+
+  callId      String @unique
+  customerId  String
+  hostId      String
+
+  rating      Int
+  review      String?
+
+  call        CallSession @relation(
+    fields: [callId],
+    references: [id]
+  )
+
+  customer    User @relation(
+    "CustomerRatings",
+    fields: [customerId],
+    references: [id]
+  )
+
+  host        HostProfile @relation(
+    "HostRatings",
+    fields: [hostId],
+    references: [id]
+  )
+
+  createdAt   DateTime @default(now())
+
+  @@index([hostId, createdAt])
+}
+
+
+// ============================================================
+// BLOCKING
+// ============================================================
+
+model UserBlock {
+  id          String @id @onCreate(cuid(2))
+
+  blockerId   String
+  blockedId   String
+
+  reason      String?
+
+  blocker     User @relation(
+    "Blocker",
+    fields: [blockerId],
+    references: [id]
+  )
+
+  blocked     User @relation(
+    "Blocked",
+    fields: [blockedId],
+    references: [id]
+  )
+
+  createdAt   DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+}
+
+
+// ============================================================
+// REPORTS AND MODERATION
+// ============================================================
+
+model UserReport {
+  id             String @id @onCreate(cuid(2))
+
+  reporterId     String
+  reportedUserId String?
+  reportedHostId String?
+
+  callId         String?
+
+  reason         String
+  description    String?
+
+  status         ReportStatus @default(OPEN)
+
+  reviewedBy     String?
+  reviewedAt     DateTime?
+  resolution     String?
+
+  reporter       User @relation(
+    "Reporter",
+    fields: [reporterId],
+    references: [id]
+  )
+
+  reportedHost   HostProfile? @relation(
+    "ReportedHost",
+    fields: [reportedHostId],
+    references: [id]
+  )
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([status, createdAt])
+  @@index([reportedUserId])
+  @@index([reportedHostId])
+}
+
+
+// ============================================================
+// USER DEVICES
+// ============================================================
+
+model UserDevice {
+  id          String @id @onCreate(cuid(2))
+
+  userId      String
+
+  platform    String
+  pushToken   String @unique
+
+  isActive    Boolean @default(true)
+  lastUsedAt  DateTime?
+
+  user        User @relation(
+    fields: [userId],
+    references: [id]
+  )
+
+  createdAt   DateTime @default(now())
+
+  @@index([userId, isActive])
+}
+
+
+// ============================================================
+// NOTIFICATIONS
+// ============================================================
+
+model Notification {
+  id          String @id @onCreate(cuid(2))
+
+  userId      String
+  type        NotificationType
+
+  title       String
+  body        String
+
+  data        Json?
+
+  isRead      Boolean @default(false)
+  readAt      DateTime?
+
+  user        User @relation(
+    fields: [userId],
+    references: [id]
+  )
+
+  createdAt   DateTime @default(now())
+
+  @@index([userId, isRead, createdAt])
+}
+
+
+// ============================================================
+// PLATFORM SETTINGS
+// ============================================================
+
+model PlatformSetting {
+  id          String @id @onCreate(cuid(2))
+
+  key         String @unique
+  value       Json
+
+  description String?
+
+  updatedBy   String?
+  updatedAt   DateTime @onCreate(now()) @onUpdate(now())
+}
+
+
+// ============================================================
+// ADMIN AUDIT LOGS
+// ============================================================
+
+model AdminAuditLog {
+  id          String @id @onCreate(cuid(2))
+
+  adminId     String
+
+  action      String
+  entityType  String
+  entityId    String
+
+  oldValues   Json?
+  newValues   Json?
+
+  ipAddress   String?
+  userAgent   String?
+
+  createdAt   DateTime @default(now())
+
+  @@index([adminId, createdAt])
+  @@index([entityType, entityId])
+}
