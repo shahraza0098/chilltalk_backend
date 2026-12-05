@@ -1,0 +1,1492 @@
+[
+  {
+    "id": "table.HostAvailability",
+    "label": "Create table \"HostAvailability\"",
+    "summary": "Creates table \"HostAvailability\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "HostAvailability"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HostAvailability\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostAvailability\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"HostAvailability\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"HostAvailability\"",
+        "sql": "CREATE TABLE \"public\".\"HostAvailability\" (\n  \"acceptingCalls\" bool DEFAULT false NOT NULL,\n  \"audioEnabled\" bool DEFAULT true NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"hostId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"videoEnabled\" bool DEFAULT true NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HostAvailability\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"HostAvailability\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostAvailability\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.HostMonetization",
+    "label": "Create table \"HostMonetization\"",
+    "summary": "Creates table \"HostMonetization\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "HostMonetization"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HostMonetization\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostMonetization\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"HostMonetization\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"HostMonetization\"",
+        "sql": "CREATE TABLE \"public\".\"HostMonetization\" (\n  \"activatedAt\" timestamptz(3),\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"decidedAt\" timestamptz(3),\n  \"decidedBy\" text,\n  \"decisionReason\" text,\n  \"hostId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"requestedAt\" timestamptz(3),\n  \"status\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"HostMonetization_status_check_8b2f902e\" CHECK (\"status\" IN ('PENDING_REVIEW', 'ACTIVE', 'REJECTED', 'SUSPENDED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HostMonetization\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"HostMonetization\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostMonetization\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.HostPresence",
+    "label": "Create table \"HostPresence\"",
+    "summary": "Creates table \"HostPresence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "HostPresence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HostPresence\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostPresence\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"HostPresence\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"HostPresence\"",
+        "sql": "CREATE TABLE \"public\".\"HostPresence\" (\n  \"hostId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"lastHeartbeatAt\" timestamptz(3),\n  \"reservationExpiresAt\" timestamptz(3),\n  \"reservationId\" text,\n  \"reservedAt\" timestamptz(3),\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HostPresence\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"HostPresence\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostPresence\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PricingVersion",
+    "label": "Create table \"PricingVersion\"",
+    "summary": "Creates table \"PricingVersion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PricingVersion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PricingVersion\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PricingVersion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PricingVersion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PricingVersion\"",
+        "sql": "CREATE TABLE \"public\".\"PricingVersion\" (\n  \"audioCoinsPerMinute\" int4 NOT NULL,\n  \"billingIntervalSeconds\" int4 NOT NULL,\n  \"coinValuePaise\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdBy\" text NOT NULL,\n  \"effectiveFrom\" timestamptz(3) NOT NULL,\n  \"id\" text NOT NULL,\n  \"platformCommissionBps\" int4 NOT NULL,\n  \"reason\" text NOT NULL,\n  \"version\" int4 NOT NULL,\n  \"videoCoinsPerMinute\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PricingVersion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PricingVersion\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PricingVersion\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.CallSession.isTest",
+    "label": "Add column \"isTest\" to \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "isTest",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"isTest\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "isTest"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"isTest\" on \"CallSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"isTest\"",
+        "sql": "ALTER TABLE \"public\".\"CallSession\" ADD COLUMN \"isTest\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"isTest\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "isTest"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"isTest\" on \"CallSession\""
+        }
+      },
+      {
+        "description": "verify column \"isTest\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "isTest",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"isTest\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "isTest",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.CallSession.pricingVersionId",
+    "label": "Add column \"pricingVersionId\" to \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "pricingVersionId",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"pricingVersionId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "pricingVersionId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"pricingVersionId\" on \"CallSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"pricingVersionId\"",
+        "sql": "ALTER TABLE \"public\".\"CallSession\" ADD COLUMN \"pricingVersionId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"pricingVersionId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "pricingVersionId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"pricingVersionId\" on \"CallSession\""
+        }
+      },
+      {
+        "description": "verify column \"pricingVersionId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "pricingVersionId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostProfile.discoveryHiddenAt",
+    "label": "Add column \"discoveryHiddenAt\" to \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "discoveryHiddenAt",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"discoveryHiddenAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "discoveryHiddenAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"discoveryHiddenAt\" on \"HostProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"discoveryHiddenAt\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfile\" ADD COLUMN \"discoveryHiddenAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"discoveryHiddenAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "discoveryHiddenAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"discoveryHiddenAt\" on \"HostProfile\""
+        }
+      },
+      {
+        "description": "verify column \"discoveryHiddenAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "discoveryHiddenAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostProfile.discoveryHiddenBy",
+    "label": "Add column \"discoveryHiddenBy\" to \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "discoveryHiddenBy",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"discoveryHiddenBy\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "discoveryHiddenBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"discoveryHiddenBy\" on \"HostProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"discoveryHiddenBy\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfile\" ADD COLUMN \"discoveryHiddenBy\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"discoveryHiddenBy\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "discoveryHiddenBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"discoveryHiddenBy\" on \"HostProfile\""
+        }
+      },
+      {
+        "description": "verify column \"discoveryHiddenBy\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "discoveryHiddenBy",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostProfile.discoveryHiddenReason",
+    "label": "Add column \"discoveryHiddenReason\" to \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "discoveryHiddenReason",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"discoveryHiddenReason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "discoveryHiddenReason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"discoveryHiddenReason\" on \"HostProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"discoveryHiddenReason\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfile\" ADD COLUMN \"discoveryHiddenReason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"discoveryHiddenReason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "discoveryHiddenReason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"discoveryHiddenReason\" on \"HostProfile\""
+        }
+      },
+      {
+        "description": "verify column \"discoveryHiddenReason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "discoveryHiddenReason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostQualificationEntry.flags",
+    "label": "Add column \"flags\" to \"HostQualificationEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "flags",
+        "table": "HostQualificationEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"flags\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostQualificationEntry",
+          "flags"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"flags\" on \"HostQualificationEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"flags\"",
+        "sql": "ALTER TABLE \"public\".\"HostQualificationEntry\" ADD COLUMN \"flags\" text[] DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"flags\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostQualificationEntry",
+          "flags"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"flags\" on \"HostQualificationEntry\""
+        }
+      },
+      {
+        "description": "verify column \"flags\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostQualificationEntry",
+          "flags",
+          "text[]"
+        ]
+      },
+      {
+        "description": "verify column \"flags\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "HostQualificationEntry",
+          "flags",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.HostQualificationEntry.customerId",
+    "label": "Add column customerId to HostQualificationEntry",
+    "summary": "Adds column customerId to table HostQualificationEntry",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "HostQualificationEntry"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"customerId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostQualificationEntry",
+          "customerId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"customerId\" on \"HostQualificationEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"customerId\"",
+        "sql": "ALTER TABLE \"public\".\"HostQualificationEntry\" ADD COLUMN \"customerId\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"customerId\"",
+        "sql": "ALTER TABLE \"public\".\"HostQualificationEntry\" ALTER COLUMN \"customerId\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"customerId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostQualificationEntry",
+          "customerId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"customerId\" on \"HostQualificationEntry\""
+        }
+      },
+      {
+        "description": "verify column \"customerId\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "HostQualificationEntry",
+          "customerId",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"customerId\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "HostQualificationEntry",
+          "customerId"
+        ]
+      },
+      {
+        "description": "verify column \"customerId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostQualificationEntry",
+          "customerId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.HostAvailability.HostAvailability_hostId_key",
+    "label": "Add unique constraint on \"HostAvailability\" (hostId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "HostAvailability_hostId_key",
+        "table": "HostAvailability"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostAvailability_hostId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostAvailability_hostId_key",
+          "public",
+          "\"public\".\"HostAvailability\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostAvailability_hostId_key\" on \"HostAvailability\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"HostAvailability_hostId_key\"",
+        "sql": "ALTER TABLE \"public\".\"HostAvailability\" ADD CONSTRAINT \"HostAvailability_hostId_key\" UNIQUE (\"hostId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"HostAvailability_hostId_key\" exists on (hostId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "HostAvailability_hostId_key",
+          "public",
+          "\"public\".\"HostAvailability\"",
+          "u",
+          "[\"hostId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.HostMonetization.HostMonetization_hostId_key",
+    "label": "Add unique constraint on \"HostMonetization\" (hostId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "HostMonetization_hostId_key",
+        "table": "HostMonetization"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostMonetization_hostId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostMonetization_hostId_key",
+          "public",
+          "\"public\".\"HostMonetization\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostMonetization_hostId_key\" on \"HostMonetization\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"HostMonetization_hostId_key\"",
+        "sql": "ALTER TABLE \"public\".\"HostMonetization\" ADD CONSTRAINT \"HostMonetization_hostId_key\" UNIQUE (\"hostId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"HostMonetization_hostId_key\" exists on (hostId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "HostMonetization_hostId_key",
+          "public",
+          "\"public\".\"HostMonetization\"",
+          "u",
+          "[\"hostId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.HostPresence.HostPresence_hostId_key",
+    "label": "Add unique constraint on \"HostPresence\" (hostId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "HostPresence_hostId_key",
+        "table": "HostPresence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostPresence_hostId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostPresence_hostId_key",
+          "public",
+          "\"public\".\"HostPresence\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostPresence_hostId_key\" on \"HostPresence\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"HostPresence_hostId_key\"",
+        "sql": "ALTER TABLE \"public\".\"HostPresence\" ADD CONSTRAINT \"HostPresence_hostId_key\" UNIQUE (\"hostId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"HostPresence_hostId_key\" exists on (hostId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "HostPresence_hostId_key",
+          "public",
+          "\"public\".\"HostPresence\"",
+          "u",
+          "[\"hostId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.HostPresence.HostPresence_reservationId_key",
+    "label": "Add unique constraint on \"HostPresence\" (reservationId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "HostPresence_reservationId_key",
+        "table": "HostPresence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostPresence_reservationId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostPresence_reservationId_key",
+          "public",
+          "\"public\".\"HostPresence\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostPresence_reservationId_key\" on \"HostPresence\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"HostPresence_reservationId_key\"",
+        "sql": "ALTER TABLE \"public\".\"HostPresence\" ADD CONSTRAINT \"HostPresence_reservationId_key\" UNIQUE (\"reservationId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"HostPresence_reservationId_key\" exists on (reservationId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "HostPresence_reservationId_key",
+          "public",
+          "\"public\".\"HostPresence\"",
+          "u",
+          "[\"reservationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.HostQualificationEntry.HostQualificationEntry_flags_elem_not_null_b0673ba3",
+    "label": "Add check constraint \"HostQualificationEntry_flags_elem_not_null_b0673ba3\" on \"HostQualificationEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "HostQualificationEntry_flags_elem_not_null_b0673ba3",
+        "table": "HostQualificationEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostQualificationEntry_flags_elem_not_null_b0673ba3\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostQualificationEntry_flags_elem_not_null_b0673ba3",
+          "public",
+          "\"public\".\"HostQualificationEntry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostQualificationEntry_flags_elem_not_null_b0673ba3\" on \"HostQualificationEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"HostQualificationEntry_flags_elem_not_null_b0673ba3\"",
+        "sql": "ALTER TABLE \"public\".\"HostQualificationEntry\" ADD CONSTRAINT \"HostQualificationEntry_flags_elem_not_null_b0673ba3\" CHECK (array_position(\"flags\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"HostQualificationEntry_flags_elem_not_null_b0673ba3\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "HostQualificationEntry_flags_elem_not_null_b0673ba3",
+          "public",
+          "\"public\".\"HostQualificationEntry\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PricingVersion.PricingVersion_version_key",
+    "label": "Add unique constraint on \"PricingVersion\" (version)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PricingVersion_version_key",
+        "table": "PricingVersion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PricingVersion_version_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PricingVersion_version_key",
+          "public",
+          "\"public\".\"PricingVersion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PricingVersion_version_key\" on \"PricingVersion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PricingVersion_version_key\"",
+        "sql": "ALTER TABLE \"public\".\"PricingVersion\" ADD CONSTRAINT \"PricingVersion_version_key\" UNIQUE (\"version\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PricingVersion_version_key\" exists on (version)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PricingVersion_version_key",
+          "public",
+          "\"public\".\"PricingVersion\"",
+          "u",
+          "[\"version\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CallSession.CallSession_pricingVersionId_idx_e0afae56",
+    "label": "Create index \"CallSession_pricingVersionId_idx_e0afae56\" on \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CallSession_pricingVersionId_idx_e0afae56",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CallSession_pricingVersionId_idx_e0afae56\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CallSession_pricingVersionId_idx_e0afae56\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CallSession_pricingVersionId_idx_e0afae56\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CallSession_pricingVersionId_idx_e0afae56\"",
+        "sql": "CREATE INDEX \"CallSession_pricingVersionId_idx_e0afae56\" ON \"public\".\"CallSession\" (\"pricingVersionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CallSession_pricingVersionId_idx_e0afae56\" exists on \"CallSession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CallSession_pricingVersionId_idx_e0afae56\"",
+          "i",
+          "I",
+          "\"public\".\"CallSession\"",
+          "btree",
+          "[\"pricingVersionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostMonetization.HostMonetization_status_requestedAt_idx_27ce3e29",
+    "label": "Create index \"HostMonetization_status_requestedAt_idx_27ce3e29\" on \"HostMonetization\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostMonetization_status_requestedAt_idx_27ce3e29",
+        "table": "HostMonetization"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostMonetization_status_requestedAt_idx_27ce3e29\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostMonetization_status_requestedAt_idx_27ce3e29\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostMonetization_status_requestedAt_idx_27ce3e29\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostMonetization_status_requestedAt_idx_27ce3e29\"",
+        "sql": "CREATE INDEX \"HostMonetization_status_requestedAt_idx_27ce3e29\" ON \"public\".\"HostMonetization\" (\"status\", \"requestedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostMonetization_status_requestedAt_idx_27ce3e29\" exists on \"HostMonetization\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostMonetization_status_requestedAt_idx_27ce3e29\"",
+          "i",
+          "I",
+          "\"public\".\"HostMonetization\"",
+          "btree",
+          "[\"status\",\"requestedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostPresence.HostPresence_lastHeartbeatAt_idx_45b1701e",
+    "label": "Create index \"HostPresence_lastHeartbeatAt_idx_45b1701e\" on \"HostPresence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostPresence_lastHeartbeatAt_idx_45b1701e",
+        "table": "HostPresence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostPresence_lastHeartbeatAt_idx_45b1701e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostPresence_lastHeartbeatAt_idx_45b1701e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostPresence_lastHeartbeatAt_idx_45b1701e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostPresence_lastHeartbeatAt_idx_45b1701e\"",
+        "sql": "CREATE INDEX \"HostPresence_lastHeartbeatAt_idx_45b1701e\" ON \"public\".\"HostPresence\" (\"lastHeartbeatAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostPresence_lastHeartbeatAt_idx_45b1701e\" exists on \"HostPresence\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostPresence_lastHeartbeatAt_idx_45b1701e\"",
+          "i",
+          "I",
+          "\"public\".\"HostPresence\"",
+          "btree",
+          "[\"lastHeartbeatAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostProfile.host_discovery_03f553e4",
+    "label": "Create index \"host_discovery_03f553e4\" on \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "host_discovery_03f553e4",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"host_discovery_03f553e4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"host_discovery_03f553e4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"host_discovery_03f553e4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"host_discovery_03f553e4\"",
+        "sql": "CREATE INDEX \"host_discovery_03f553e4\" ON \"public\".\"HostProfile\" (\"applicationReviewedAt\") WHERE (((\"verificationStatus\" = 'APPROVED') AND \"isApproved\" AND (\"discoveryHiddenAt\" IS NULL)))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"host_discovery_03f553e4\" exists on \"HostProfile\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"host_discovery_03f553e4\"",
+          "i",
+          "I",
+          "\"public\".\"HostProfile\"",
+          "btree",
+          "[\"applicationReviewedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostProfile.host_languages_51fd6cfd",
+    "label": "Create index \"host_languages_51fd6cfd\" on \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "host_languages_51fd6cfd",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"host_languages_51fd6cfd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"host_languages_51fd6cfd\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"host_languages_51fd6cfd\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"host_languages_51fd6cfd\"",
+        "sql": "CREATE INDEX \"host_languages_51fd6cfd\" ON \"public\".\"HostProfile\" USING \"gin\" (\"languages\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"host_languages_51fd6cfd\" exists on \"HostProfile\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"host_languages_51fd6cfd\"",
+          "i",
+          "I",
+          "\"public\".\"HostProfile\"",
+          "gin",
+          "[\"languages\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostQualificationEntry.qualification_entry_customer_25869f13",
+    "label": "Create index \"qualification_entry_customer_25869f13\" on \"HostQualificationEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "qualification_entry_customer_25869f13",
+        "table": "HostQualificationEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"qualification_entry_customer_25869f13\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"qualification_entry_customer_25869f13\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"qualification_entry_customer_25869f13\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"qualification_entry_customer_25869f13\"",
+        "sql": "CREATE INDEX \"qualification_entry_customer_25869f13\" ON \"public\".\"HostQualificationEntry\" (\"qualificationId\", \"customerId\", \"verifiedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"qualification_entry_customer_25869f13\" exists on \"HostQualificationEntry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"qualification_entry_customer_25869f13\"",
+          "i",
+          "I",
+          "\"public\".\"HostQualificationEntry\"",
+          "btree",
+          "[\"qualificationId\",\"customerId\",\"verifiedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PricingVersion.PricingVersion_effectiveFrom_idx_f27db511",
+    "label": "Create index \"PricingVersion_effectiveFrom_idx_f27db511\" on \"PricingVersion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PricingVersion_effectiveFrom_idx_f27db511",
+        "table": "PricingVersion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PricingVersion_effectiveFrom_idx_f27db511\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PricingVersion_effectiveFrom_idx_f27db511\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PricingVersion_effectiveFrom_idx_f27db511\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PricingVersion_effectiveFrom_idx_f27db511\"",
+        "sql": "CREATE INDEX \"PricingVersion_effectiveFrom_idx_f27db511\" ON \"public\".\"PricingVersion\" (\"effectiveFrom\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PricingVersion_effectiveFrom_idx_f27db511\" exists on \"PricingVersion\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PricingVersion_effectiveFrom_idx_f27db511\"",
+          "i",
+          "I",
+          "\"public\".\"PricingVersion\"",
+          "btree",
+          "[\"effectiveFrom\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HostAvailability.HostAvailability_hostId_fkey",
+    "label": "Add foreign key \"HostAvailability_hostId_fkey\" on \"HostAvailability\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HostAvailability_hostId_fkey",
+        "table": "HostAvailability"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"HostAvailability_hostId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostAvailability_hostId_fkey",
+          "public",
+          "\"public\".\"HostAvailability\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"HostAvailability_hostId_fkey\" on \"HostAvailability\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"HostAvailability_hostId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HostAvailability\"\nADD CONSTRAINT \"HostAvailability_hostId_fkey\"\nFOREIGN KEY (\"hostId\")\nREFERENCES \"public\".\"HostProfile\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"HostAvailability_hostId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "HostAvailability_hostId_fkey",
+          "public",
+          "\"public\".\"HostAvailability\"",
+          "f",
+          "[\"hostId\"]",
+          "\"public\".\"HostProfile\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HostMonetization.HostMonetization_hostId_fkey",
+    "label": "Add foreign key \"HostMonetization_hostId_fkey\" on \"HostMonetization\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HostMonetization_hostId_fkey",
+        "table": "HostMonetization"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"HostMonetization_hostId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostMonetization_hostId_fkey",
+          "public",
+          "\"public\".\"HostMonetization\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"HostMonetization_hostId_fkey\" on \"HostMonetization\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"HostMonetization_hostId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HostMonetization\"\nADD CONSTRAINT \"HostMonetization_hostId_fkey\"\nFOREIGN KEY (\"hostId\")\nREFERENCES \"public\".\"HostProfile\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"HostMonetization_hostId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "HostMonetization_hostId_fkey",
+          "public",
+          "\"public\".\"HostMonetization\"",
+          "f",
+          "[\"hostId\"]",
+          "\"public\".\"HostProfile\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HostPresence.HostPresence_hostId_fkey",
+    "label": "Add foreign key \"HostPresence_hostId_fkey\" on \"HostPresence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HostPresence_hostId_fkey",
+        "table": "HostPresence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"HostPresence_hostId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostPresence_hostId_fkey",
+          "public",
+          "\"public\".\"HostPresence\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"HostPresence_hostId_fkey\" on \"HostPresence\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"HostPresence_hostId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HostPresence\"\nADD CONSTRAINT \"HostPresence_hostId_fkey\"\nFOREIGN KEY (\"hostId\")\nREFERENCES \"public\".\"HostProfile\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"HostPresence_hostId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "HostPresence_hostId_fkey",
+          "public",
+          "\"public\".\"HostPresence\"",
+          "f",
+          "[\"hostId\"]",
+          "\"public\".\"HostProfile\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CallSession.CallSession_pricingVersionId_fkey",
+    "label": "Add foreign key \"CallSession_pricingVersionId_fkey\" on \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CallSession_pricingVersionId_fkey",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CallSession_pricingVersionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CallSession_pricingVersionId_fkey",
+          "public",
+          "\"public\".\"CallSession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CallSession_pricingVersionId_fkey\" on \"CallSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CallSession_pricingVersionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CallSession\"\nADD CONSTRAINT \"CallSession_pricingVersionId_fkey\"\nFOREIGN KEY (\"pricingVersionId\")\nREFERENCES \"public\".\"PricingVersion\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CallSession_pricingVersionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CallSession_pricingVersionId_fkey",
+          "public",
+          "\"public\".\"CallSession\"",
+          "f",
+          "[\"pricingVersionId\"]",
+          "\"public\".\"PricingVersion\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

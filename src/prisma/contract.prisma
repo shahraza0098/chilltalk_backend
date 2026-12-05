@@ -25,14 +25,63 @@ enum HostVerificationStatus {
   UNDER_REVIEW
   APPROVED
   REJECTED
+  // KYC only: an admin asked the host to correct specific documents and resubmit.
+  RESUBMISSION_REQUIRED
 }
 
+enum HostKycAuditAction {
+  UPLOAD_URL_ISSUED
+  DOCUMENT_ADDED
+  DOCUMENT_REPLACED
+  DOCUMENT_DELETED
+  SUBMITTED
+  RESUBMITTED
+  DOCUMENTS_ACCESSED
+  APPROVED
+  REJECTED
+  RESUBMISSION_REQUESTED
+  // An admin reversed an approval or rejection; the application awaits a new decision.
+  REOPENED
+  DOCUMENT_SCAN_CLEAN
+  DOCUMENT_INFECTED
+  DOCUMENT_SCAN_FAILED
+}
+
+enum KycActorRole {
+  HOST
+  ADMIN
+  // Automated processes such as the malware scanner.
+  SYSTEM
+}
+
+// Malware scan state of an uploaded document. Only CLEAN documents can be submitted,
+// approved or downloaded; every other state fails closed.
+enum DocumentScanStatus {
+  PENDING_SCAN
+  SCANNING
+  CLEAN
+  INFECTED
+  SCAN_FAILED
+}
+
+// HostQualification.status. Only NOT_STARTED, QUALIFYING and QUALIFICATION_COMPLETED are used: the
+// monetization decision lives in HostMonetization (HostMonetizationStatus). PENDING_APPROVAL, ACTIVE
+// and SUSPENDED predate that split and are never written.
 enum MonetizationStatus {
   NOT_STARTED
   QUALIFYING
   QUALIFICATION_COMPLETED
   PENDING_APPROVAL
   ACTIVE
+  SUSPENDED
+}
+
+// The admin monetization decision for a qualified host (HostMonetization.status).
+enum HostMonetizationStatus {
+  // The host asked for review after completing qualification.
+  PENDING_REVIEW
+  ACTIVE
+  REJECTED
   SUSPENDED
 }
 
@@ -56,6 +105,8 @@ enum CallStatus {
 enum CallBillingMode {
   FREE_QUALIFICATION
   PAID
+  // A monetized host has turned off "Accept paid calls": free, no earnings, no qualification time.
+  FREE_HOST_MODE
 }
 
 enum CallEventType {
@@ -72,6 +123,12 @@ enum CallEventType {
   RECONNECTED
   COMPLETED
   FAILED
+  // The host did not answer before the request expired.
+  MISSED
+  // Both participants were connected for the first time (the call became ACTIVE).
+  CONNECTED
+  // Final billing or qualification settlement was recorded.
+  SETTLED
 }
 
 enum ParticipantRole {
@@ -93,6 +150,14 @@ enum CoinTransactionType {
   EXPIRY
   ADMIN_ADJUSTMENT
   REVERSAL
+}
+
+// A reservation of coins for an in-progress purchase of a service (e.g. a call): HELD coins cannot be
+// spent elsewhere; CAPTURED converts (part of) them into a debit; RELEASED returns them.
+enum CoinHoldStatus {
+  HELD
+  CAPTURED
+  RELEASED
 }
 
 enum CoinPackageStatus {
@@ -208,6 +273,11 @@ model User {
 
   reportsMade    UserReport[] @relation("Reporter")
 
+  // Clerk's own `updated_at` for the last snapshot applied; older webhook deliveries are ignored.
+  clerkUpdatedAt DateTime?
+  // Set when the Clerk user is deleted. The row is kept (financial records reference it) but anonymized.
+  deletedAt      DateTime?
+
   createdAt      DateTime @default(now())
   updatedAt      DateTime @onCreate(now()) @onUpdate(now())
 
@@ -225,13 +295,32 @@ model HostProfile {
   userId             String @unique
 
   bio                String?
+  // Storage key of a HostProfileImage in the private profile-image bucket (never a URL).
   profileImage       String?
   gender             String?
   languages          String[] @default([])
 
+  // Host application status (not KYC; see HostKycApplication). Only admins approve or reject.
   verificationStatus HostVerificationStatus @default(NOT_SUBMITTED)
   isApproved         Boolean @default(false)
 
+  // Host application review. History lives in AdminAuditLog (entityType "HostProfile").
+  applicationSubmittedAt    DateTime?
+  applicationReviewedAt     DateTime?
+  // User.id of the reviewing admin.
+  applicationReviewedBy     String?
+  // Rejection reason or resubmission request, depending on status.
+  applicationDecisionReason String?
+  // Incremented on every submission, edit and decision; admin decisions must name the version reviewed.
+  applicationVersion        Int @default(0)
+
+  // Admin removal from public discovery and from receiving calls. Null when not removed.
+  discoveryHiddenAt     DateTime?
+  // User.id of the admin who removed the host.
+  discoveryHiddenBy     String?
+  discoveryHiddenReason String?
+
+  // Legacy and unused: presence lives in HostPresence and HostAvailability (docs/adr/0002).
   isOnline           Boolean @default(false)
   lastHeartbeatAt    DateTime?
 
@@ -241,7 +330,13 @@ model HostProfile {
   user               User @relation(fields: [userId], references: [id])
 
   verificationDocs   HostVerificationDocument[]
+  kycApplication     HostKycApplication?
+  profileRevisions   HostProfileRevision[]
+  profileImages      HostProfileImage[]
   qualification      HostQualification?
+  monetization       HostMonetization?
+  availability       HostAvailability?
+  presence           HostPresence?
 
   categories         HostCategory[]
   pricings           HostPricing[]
@@ -259,6 +354,72 @@ model HostProfile {
 
   @@index([isApproved, isOnline])
   @@index([verificationStatus])
+  // Discovery: approved hosts that an admin has not removed, newest approval first.
+  @@index([applicationReviewedAt], where: sql`(("verificationStatus" = 'APPROVED') AND "isApproved" AND ("discoveryHiddenAt" IS NULL))`, name: "host_discovery")
+  @@index([languages], type: "gin", name: "host_languages")
+  @@index([verificationStatus, applicationSubmittedAt], map: "HostProfile_review_queue_idx")
+}
+
+
+// ============================================================
+// HOST PROFILE CONTENT MODERATION
+// ============================================================
+
+// Changes an approved host proposes to their public profile. HostProfile keeps the published
+// (approved) content; a revision is applied to it only when an admin approves it.
+model HostProfileRevision {
+  id             String @id @onCreate(cuid(2))
+  hostId         String
+
+  // PENDING until an admin decides; APPROVED (applied to HostProfile) or REJECTED.
+  status         HostVerificationStatus @default(PENDING)
+
+  // The full proposed content, not only the changed fields.
+  bio            String?
+  // Storage key of a HostProfileImage (never a URL).
+  profileImage   String?
+  gender         String?
+  languages      String[] @default([])
+  categoryIds    String[] @default([])
+  // Which fields differ from the published profile at submission time.
+  changedFields  String[] @default([])
+
+  submittedAt    DateTime @default(now())
+  reviewedAt     DateTime?
+  // User.id of the reviewing admin.
+  reviewedBy     String?
+  decisionReason String?
+  // Set when the host replaces or withdraws a pending revision, or the application is reopened.
+  supersededAt   DateTime?
+
+  host           HostProfile @relation(fields: [hostId], references: [id])
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([status, submittedAt])
+  @@index([hostId, status])
+}
+
+
+// A profile photo uploaded by a host, verified by the server: real JPEG/PNG content, metadata
+// (EXIF, GPS) stripped, malware-scanned, and stored under a server-chosen key that is never
+// overwritten. Profiles and revisions reference it by storageKey, so an approved photo cannot change.
+model HostProfileImage {
+  id         String @id @onCreate(cuid(2))
+  hostId     String
+  storageKey String @unique
+  mimeType   String
+  sizeBytes  Int
+  // SHA-256 of the stored (cleaned) bytes.
+  sha256     String
+  scanEngine String?
+
+  host       HostProfile @relation(fields: [hostId], references: [id])
+
+  createdAt  DateTime @default(now())
+
+  @@index([hostId, createdAt])
 }
 
 
@@ -271,14 +432,34 @@ model HostVerificationDocument {
   hostId      String
 
   documentType String
-  storageKey   String
+  // Object path inside the private `host-kyc-documents` bucket; never a URL.
+  storageKey   String @unique
+  // SHA-256 of the verified file content.
   documentHash String?
+  // Detected from the file signature, not taken from the client.
+  mimeType     String?
+  sizeBytes    Int?
 
   status       HostVerificationStatus @default(PENDING)
 
   reviewedBy   String?
   reviewedAt   DateTime?
   remarks      String?
+
+  // Set when the document is included in a KYC submission.
+  submittedAt  DateTime?
+  // Set when a corrected document replaces this one; the row is kept for audit.
+  supersededAt DateTime?
+
+  scanStatus   DocumentScanStatus @default(PENDING_SCAN)
+  scanAttempts Int @default(0)
+  // When the current or last scan attempt started; used to detect stuck scans.
+  scanStartedAt DateTime?
+  scannedAt    DateTime?
+  // Engine and signature database version, e.g. "ClamAV 1.4.3/27512".
+  scanEngine   String?
+  // Signature name when INFECTED, failure code when SCAN_FAILED. Never file contents.
+  scanDetail   String?
 
   host         HostProfile @relation(
     fields: [hostId],
@@ -289,6 +470,65 @@ model HostVerificationDocument {
   updatedAt    DateTime @onCreate(now()) @onUpdate(now())
 
   @@index([hostId, status])
+  @@index([hostId, supersededAt])
+  @@index([scanStatus, scanStartedAt])
+}
+
+
+// ============================================================
+// HOST KYC APPLICATION
+// ============================================================
+
+// The manual KYC review of a host's identity documents. Separate from the host
+// application (HostProfile.verificationStatus / isApproved): approving KYC never
+// approves the host or activates monetization.
+model HostKycApplication {
+  id                     String @id @onCreate(cuid(2))
+  hostId                 String @unique
+
+  status                 HostVerificationStatus @default(NOT_SUBMITTED)
+  // Incremented on every status change; admin decisions must name the version they reviewed.
+  version                Int @default(0)
+  submissionCount        Int @default(0)
+
+  submittedAt            DateTime?
+  reviewedAt             DateTime?
+  // User.id of the reviewing admin.
+  reviewedBy             String?
+  // Rejection reason or resubmission explanation, depending on status.
+  decisionReason         String?
+  // Document types the host must replace when status is RESUBMISSION_REQUIRED.
+  requestedDocumentTypes String[] @default([])
+
+  host                   HostProfile @relation(fields: [hostId], references: [id])
+  auditEvents            HostKycAuditEvent[]
+
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([status, submittedAt])
+}
+
+// Append-only KYC history. Never stores document contents or identity numbers.
+model HostKycAuditEvent {
+  id            String @id @onCreate(cuid(2))
+  applicationId String
+  documentId    String?
+
+  actorUserId   String
+  actorRole     KycActorRole
+  action        HostKycAuditAction
+
+  reason        String?
+  // Non-sensitive context such as document type and status transition.
+  metadata      Json?
+
+  application   HostKycApplication @relation(fields: [applicationId], references: [id])
+
+  createdAt     DateTime @default(now())
+
+  @@index([applicationId, createdAt])
+  @@index([actorUserId, action, createdAt])
 }
 
 
@@ -323,14 +563,21 @@ model HostQualification {
   @@index([status])
 }
 
+// One settled free-qualification call. callId is unique, so a call contributes at most once.
+// eligibleSeconds is the verified time both participants were connected together; excluded calls
+// (test, failed, invalid event sequence, self-call) are recorded with 0 and the reason in flags.
 model HostQualificationEntry {
   id              String @id @onCreate(cuid(2))
 
   qualificationId String
   callId          String @unique
+  // User.id of the calling customer; used to detect repeated calls from one customer.
+  customerId      String
 
   eligibleSeconds Int
   verifiedAt      DateTime
+  // Exclusion reasons and fraud signals for admin review, e.g. TEST_CALL, REPEATED_CUSTOMER.
+  flags           String[] @default([])
 
   qualification   HostQualification @relation(
     fields: [qualificationId],
@@ -345,6 +592,39 @@ model HostQualificationEntry {
   createdAt       DateTime @default(now())
 
   @@index([qualificationId, verifiedAt])
+  @@index([qualificationId, customerId, verifiedAt], name: "qualification_entry_customer")
+}
+
+
+// ============================================================
+// HOST MONETIZATION
+// ============================================================
+
+// The admin decision that lets a qualified host earn. Separate from qualification (progress) and
+// from the host application and KYC. No row means the host never asked for review.
+model HostMonetization {
+  id             String @id @onCreate(cuid(2))
+  hostId         String @unique
+
+  status         HostMonetizationStatus
+  // Incremented on every change; admin decisions must name the version they reviewed.
+  version        Int @default(0)
+
+  requestedAt    DateTime?
+  decidedAt      DateTime?
+  // User.id of the admin who made the latest decision.
+  decidedBy      String?
+  // Rejection or suspension reason, or an activation note.
+  decisionReason String?
+  // First and latest activation; history lives in AdminAuditLog (entityType "HostMonetization").
+  activatedAt    DateTime?
+
+  host           HostProfile @relation(fields: [hostId], references: [id])
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([status, requestedAt])
 }
 
 
@@ -417,6 +697,77 @@ model HostPricing {
   @@index([hostId, isActive, effectiveFrom])
 }
 
+// Global audio/video pricing, append-only. The current version is the one with the latest
+// effectiveFrom that has passed. Calls snapshot it (CallSession rate columns and pricingVersionId),
+// so a change never alters an existing call. Host share = 10000 - platformCommissionBps.
+model PricingVersion {
+  id                     String @id @onCreate(cuid(2))
+  version                Int @unique
+
+  audioCoinsPerMinute    Int
+  videoCoinsPerMinute    Int
+  // INR value of one coin, used to convert charged coins into host earnings and platform revenue.
+  coinValuePaise         Int
+  // Platform share of a paid call in basis points (3000 = 30%).
+  platformCommissionBps  Int
+  // Charge once per started interval of this many connected seconds.
+  billingIntervalSeconds Int
+
+  effectiveFrom          DateTime
+  // User.id of the admin who created the version.
+  createdBy              String
+  reason                 String
+
+  calls                  CallSession[]
+
+  createdAt              DateTime @default(now())
+
+  @@index([effectiveFrom])
+}
+
+
+// ============================================================
+// HOST AVAILABILITY AND PRESENCE
+// ============================================================
+
+// The host's own call settings. Durable: kept in Postgres whatever presence backend is used.
+model HostAvailability {
+  id             String @id @onCreate(cuid(2))
+  hostId         String @unique
+
+  // The host is willing to take calls while online.
+  acceptingCalls Boolean @default(false)
+  audioEnabled   Boolean @default(true)
+  videoEnabled   Boolean @default(true)
+  // "Accept paid calls". Off: a monetized host's new calls are free (FREE_HOST_MODE). Only the host
+  // changes it, and only while monetization is ACTIVE, so a newly monetized host starts with it on.
+  acceptPaidCalls Boolean @default(true)
+
+  host           HostProfile @relation(fields: [hostId], references: [id])
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @onCreate(now()) @onUpdate(now())
+}
+
+// Ephemeral presence for the Postgres presence adapter: heartbeats (online) and call reservations
+// (busy). Both expire by time. A Redis adapter replaces this table in production (docs/adr/0002).
+model HostPresence {
+  id                   String @id @onCreate(cuid(2))
+  hostId               String @unique
+
+  lastHeartbeatAt      DateTime?
+  // The call or call request holding the host; unique so one reservation holds one host.
+  reservationId        String? @unique
+  reservedAt           DateTime?
+  reservationExpiresAt DateTime?
+
+  host                 HostProfile @relation(fields: [hostId], references: [id])
+
+  updatedAt            DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([lastHeartbeatAt])
+}
+
 
 // ============================================================
 // CALL SESSIONS
@@ -440,6 +791,10 @@ model CallSession {
   commissionBps         Int
 
   billingIntervalSec    Int @default(60)
+  // The PricingVersion snapshotted at creation; null for free qualification calls.
+  pricingVersionId      String?
+  // Internal or QA calls; never count toward qualification.
+  isTest                Boolean @default(false)
 
   requestedAt           DateTime @default(now())
   acceptedAt            DateTime?
@@ -461,6 +816,19 @@ model CallSession {
 
   idempotencyKey        String @unique
 
+  // A REQUESTED call not answered by this time becomes MISSED.
+  expiresAt             DateTime?
+  // User.id of whoever ended or cancelled the call; null when the system did.
+  endedBy               String?
+  // Paid calls: per-minute coin holds placed so far (minute k is hold "call:<id>:m<k>").
+  reservedIntervals     Int @default(0)
+  // Paid calls: connected seconds at which the call must end because no further minute could be reserved.
+  billingCutoffSeconds  Int?
+  // Final settlement (billing or qualification) recorded; set exactly once.
+  settledAt             DateTime?
+  // Why settlement could not complete; retried by recovery.
+  settlementError       String?
+
   customer              User @relation(
     "CustomerCalls",
     fields: [customerId],
@@ -472,6 +840,8 @@ model CallSession {
     fields: [hostId],
     references: [id]
   )
+
+  pricingVersion        PricingVersion? @relation(fields: [pricingVersionId], references: [id])
 
   participants          CallParticipant[]
   events                CallEvent[]
@@ -490,6 +860,11 @@ model CallSession {
   @@index([hostId, status])
   @@index([status, connectedAt])
   @@index([billingMode, status])
+  @@index([status, expiresAt])
+  // The database refuses a second open call for one host or one customer, whatever the application does.
+  @@index([hostId], unique: true, where: sql`("status" IN ('REQUESTED', 'ACCEPTED', 'CONNECTING', 'ACTIVE'))`, name: "call_one_open_per_host")
+  @@index([customerId], unique: true, where: sql`("status" IN ('REQUESTED', 'ACCEPTED', 'CONNECTING', 'ACTIVE'))`, name: "call_one_open_per_customer")
+  @@check(expression: sql`"reservedIntervals" >= 0 AND "billedIntervals" >= 0 AND "billedIntervals" <= "reservedIntervals" AND "durationSeconds" >= 0`, name: "call_session_counters")
 }
 
 
@@ -617,6 +992,8 @@ model CoinWallet {
 
   purchasedCoins  BigInt @default(0)
   bonusCoins      BigInt @default(0)
+  // Coins reserved by live holds; available = purchasedCoins + bonusCoins - heldCoins.
+  heldCoins       BigInt @default(0)
 
   user            User @relation(
     fields: [userId],
@@ -625,9 +1002,38 @@ model CoinWallet {
 
   lots            CoinLot[]
   transactions    CoinLedgerEntry[]
+  holds           CoinHold[]
 
   createdAt       DateTime @default(now())
   updatedAt       DateTime @onCreate(now()) @onUpdate(now())
+
+  // The database refuses a negative or over-held balance whatever the code does.
+  @@check(expression: sql`"purchasedCoins" >= 0 AND "bonusCoins" >= 0 AND "heldCoins" >= 0 AND "heldCoins" <= "purchasedCoins" + "bonusCoins"`, name: "coin_wallet_balance")
+}
+
+// Coins reserved for a service in progress. holdKey is the caller's idempotency key (e.g. the call id).
+model CoinHold {
+  id            String @id @onCreate(cuid(2))
+  walletId      String
+  holdKey       String @unique
+
+  amountCoins   BigInt
+  capturedCoins BigInt @default(0)
+  status        CoinHoldStatus @default(HELD)
+
+  referenceType String?
+  referenceId   String?
+  // A HELD hold past this time is released by reconciliation.
+  expiresAt     DateTime
+
+  wallet        CoinWallet @relation(fields: [walletId], references: [id])
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([walletId, status])
+  @@index([status, expiresAt])
+  @@check(expression: sql`"amountCoins" > 0 AND "capturedCoins" >= 0 AND "capturedCoins" <= "amountCoins"`, name: "coin_hold_amounts")
 }
 
 
@@ -666,6 +1072,9 @@ model CoinLot {
   createdAt           DateTime @default(now())
 
   @@index([walletId, bucket, expiresAt])
+  // Spending order: oldest lot first.
+  @@index([walletId, createdAt])
+  @@check(expression: sql`"originalCoins" > 0 AND "remainingCoins" >= 0 AND "remainingCoins" <= "originalCoins"`, name: "coin_lot_amounts")
 }
 
 
@@ -689,7 +1098,16 @@ model CoinLedgerEntry {
   referenceType   String?
   referenceId     String?
 
+  // Unique per entry: `<operationKey>#<n>`.
   idempotencyKey  String @unique
+  // The logical operation (credit, debit, capture, reversal) this entry belongs to; one operation
+  // may touch several lots. Repeating an operation key returns the original result.
+  operationKey    String
+  // purchasedCoins + bonusCoins of the wallet after this entry.
+  balanceAfterCoins BigInt
+  // User.id of the admin behind an ADMIN_ADJUSTMENT, with the mandatory reason.
+  actorUserId     String?
+  reason          String?
 
   wallet          CoinWallet @relation(
     fields: [walletId],
@@ -711,6 +1129,8 @@ model CoinLedgerEntry {
   @@index([walletId, createdAt])
   @@index([callId])
   @@index([referenceType, referenceId])
+  @@index([operationKey])
+  @@check(expression: sql`"deltaCoins" <> 0 AND "balanceAfterCoins" >= 0`, name: "coin_ledger_amounts")
 }
 
 
@@ -734,12 +1154,19 @@ model CoinPackage {
 
   sortOrder       Int @default(0)
 
+  // Optional sale window; outside it an ACTIVE package is not offered.
+  effectiveFrom   DateTime?
+  effectiveUntil  DateTime?
+  // Incremented on every change; admin edits must name the version they saw. Orders record it.
+  version         Int @default(1)
+
   payments        PaymentOrder[]
 
   createdAt       DateTime @default(now())
   updatedAt       DateTime @onCreate(now()) @onUpdate(now())
 
   @@index([status, sortOrder])
+  @@check(expression: sql`"pricePaise" > 0 AND "baseCoins" > 0 AND "bonusCoins" >= 0 AND "currency" = 'INR'`, name: "coin_package_amounts")
 }
 
 
@@ -765,9 +1192,20 @@ model PaymentOrder {
 
   status              PaymentStatus @default(CREATED)
 
+  // `<userId>:<client key>`: a retried checkout returns the same order.
   idempotencyKey      String @unique
 
   succeededAt         DateTime?
+
+  // Immutable snapshot of the package as sold (amount and coins are above).
+  packageName         String?
+  packageVersion      Int?
+  // Unpaid orders past this time are cancelled by reconciliation.
+  expiresAt           DateTime?
+  // Why the order failed or was not credited (e.g. AMOUNT_MISMATCH). Never provider secrets.
+  failureReason       String?
+  // Total of SUCCEEDED refunds, in paise.
+  refundedPaise       BigInt @default(0)
 
   user                User @relation(
     fields: [userId],
@@ -787,6 +1225,7 @@ model PaymentOrder {
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
+  @@check(expression: sql`"amountPaise" > 0 AND "purchasedCoins" > 0 AND "bonusCoins" >= 0 AND "refundedPaise" >= 0 AND "refundedPaise" <= "amountPaise"`, name: "payment_order_amounts")
 }
 
 
@@ -801,16 +1240,21 @@ model PaymentWebhookEvent {
   providerEventId     String
   eventType           String
 
+  // The normalized event (ids, amounts, status), never the raw provider body: raw bodies can carry
+  // payer contact details.
   payload             Json
 
   signatureVerified   Boolean @default(false)
   processedAt         DateTime?
   processingError     String?
+  // The order the event was matched to, when one was found.
+  paymentOrderId      String?
 
   createdAt           DateTime @default(now())
 
   @@unique([provider, providerEventId])
   @@index([processedAt])
+  @@index([paymentOrderId])
 }
 
 
@@ -881,6 +1325,8 @@ model LedgerEntry {
 
   @@index([journalId])
   @@index([accountId, createdAt])
+  // Exactly one side of each line is positive. Journal balance is enforced by a deferred trigger.
+  @@check(expression: sql`"debitPaise" >= 0 AND "creditPaise" >= 0 AND (("debitPaise" = 0) <> ("creditPaise" = 0))`, name: "ledger_entry_one_side")
 }
 
 
@@ -1030,6 +1476,15 @@ model Refund {
 
   idempotencyKey      String @unique
 
+  // User.id of the admin who requested it.
+  requestedBy         String?
+  // Coins taken back from the order's lots when the refund was requested (returned if it fails).
+  purchasedCoinsReversed BigInt @default(0)
+  bonusCoinsReversed  BigInt @default(0)
+  // Set once the provider confirms success or failure.
+  settledAt           DateTime?
+  failureReason       String?
+
   paymentOrder        PaymentOrder @relation(
     fields: [paymentOrderId],
     references: [id]
@@ -1039,6 +1494,8 @@ model Refund {
   updatedAt           DateTime @onCreate(now()) @onUpdate(now())
 
   @@index([paymentOrderId, status])
+  @@index([status, createdAt])
+  @@check(expression: sql`"amountPaise" > 0 AND "purchasedCoinsReversed" >= 0 AND "bonusCoinsReversed" >= 0`, name: "refund_amounts")
 }
 
 

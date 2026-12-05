@@ -1,0 +1,660 @@
+[
+  {
+    "id": "dropCheckConstraint.CallEvent.CallEvent_eventType_check_cabe7912",
+    "label": "Drop check constraint \"CallEvent_eventType_check_cabe7912\" on \"CallEvent\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "CallEvent_eventType_check_cabe7912",
+        "table": "CallEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CallEvent_eventType_check_cabe7912\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CallEvent_eventType_check_cabe7912",
+          "public",
+          "\"public\".\"CallEvent\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"CallEvent_eventType_check_cabe7912\" on \"CallEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"CallEvent_eventType_check_cabe7912\"",
+        "sql": "ALTER TABLE \"public\".\"CallEvent\" DROP CONSTRAINT \"CallEvent_eventType_check_cabe7912\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CallEvent_eventType_check_cabe7912\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CallEvent_eventType_check_cabe7912",
+          "public",
+          "\"public\".\"CallEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CallEvent_eventType_check_cabe7912\" on \"CallEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.CallSession.billingCutoffSeconds",
+    "label": "Add column \"billingCutoffSeconds\" to \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "billingCutoffSeconds",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"billingCutoffSeconds\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "billingCutoffSeconds"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"billingCutoffSeconds\" on \"CallSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"billingCutoffSeconds\"",
+        "sql": "ALTER TABLE \"public\".\"CallSession\" ADD COLUMN \"billingCutoffSeconds\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"billingCutoffSeconds\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "billingCutoffSeconds"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"billingCutoffSeconds\" on \"CallSession\""
+        }
+      },
+      {
+        "description": "verify column \"billingCutoffSeconds\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "billingCutoffSeconds",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.CallSession.endedBy",
+    "label": "Add column \"endedBy\" to \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "endedBy",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"endedBy\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "endedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"endedBy\" on \"CallSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"endedBy\"",
+        "sql": "ALTER TABLE \"public\".\"CallSession\" ADD COLUMN \"endedBy\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"endedBy\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "endedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"endedBy\" on \"CallSession\""
+        }
+      },
+      {
+        "description": "verify column \"endedBy\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "endedBy",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.CallSession.expiresAt",
+    "label": "Add column \"expiresAt\" to \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "expiresAt",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"expiresAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "expiresAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"expiresAt\" on \"CallSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"expiresAt\"",
+        "sql": "ALTER TABLE \"public\".\"CallSession\" ADD COLUMN \"expiresAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"expiresAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "expiresAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"expiresAt\" on \"CallSession\""
+        }
+      },
+      {
+        "description": "verify column \"expiresAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "expiresAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.CallSession.reservedIntervals",
+    "label": "Add column \"reservedIntervals\" to \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reservedIntervals",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reservedIntervals\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "reservedIntervals"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"reservedIntervals\" on \"CallSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reservedIntervals\"",
+        "sql": "ALTER TABLE \"public\".\"CallSession\" ADD COLUMN \"reservedIntervals\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reservedIntervals\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "reservedIntervals"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"reservedIntervals\" on \"CallSession\""
+        }
+      },
+      {
+        "description": "verify column \"reservedIntervals\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "reservedIntervals",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"reservedIntervals\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "reservedIntervals",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.CallSession.settledAt",
+    "label": "Add column \"settledAt\" to \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "settledAt",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"settledAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "settledAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"settledAt\" on \"CallSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"settledAt\"",
+        "sql": "ALTER TABLE \"public\".\"CallSession\" ADD COLUMN \"settledAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"settledAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "settledAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"settledAt\" on \"CallSession\""
+        }
+      },
+      {
+        "description": "verify column \"settledAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "settledAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.CallSession.settlementError",
+    "label": "Add column \"settlementError\" to \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "settlementError",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"settlementError\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "settlementError"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"settlementError\" on \"CallSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"settlementError\"",
+        "sql": "ALTER TABLE \"public\".\"CallSession\" ADD COLUMN \"settlementError\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"settlementError\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "settlementError"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"settlementError\" on \"CallSession\""
+        }
+      },
+      {
+        "description": "verify column \"settlementError\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CallSession",
+          "settlementError",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.CallEvent.CallEvent_eventType_check_be706aa7",
+    "label": "Add check constraint \"CallEvent_eventType_check_be706aa7\" on \"CallEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "CallEvent_eventType_check_be706aa7",
+        "table": "CallEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CallEvent_eventType_check_be706aa7\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CallEvent_eventType_check_be706aa7",
+          "public",
+          "\"public\".\"CallEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CallEvent_eventType_check_be706aa7\" on \"CallEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"CallEvent_eventType_check_be706aa7\"",
+        "sql": "ALTER TABLE \"public\".\"CallEvent\" ADD CONSTRAINT \"CallEvent_eventType_check_be706aa7\" CHECK (\"eventType\" IN ('REQUESTED', 'ACCEPTED', 'REJECTED', 'CANCELLED', 'ROOM_CREATED', 'PARTICIPANT_JOINED', 'PARTICIPANT_LEFT', 'BILLING_STARTED', 'BILLING_CHARGED', 'LOW_BALANCE', 'RECONNECTED', 'COMPLETED', 'FAILED', 'MISSED', 'CONNECTED', 'SETTLED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"CallEvent_eventType_check_be706aa7\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "CallEvent_eventType_check_be706aa7",
+          "public",
+          "\"public\".\"CallEvent\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.CallSession.call_session_counters_76e4cfac",
+    "label": "Add check constraint \"call_session_counters_76e4cfac\" on \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "call_session_counters_76e4cfac",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"call_session_counters_76e4cfac\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "call_session_counters_76e4cfac",
+          "public",
+          "\"public\".\"CallSession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"call_session_counters_76e4cfac\" on \"CallSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"call_session_counters_76e4cfac\"",
+        "sql": "ALTER TABLE \"public\".\"CallSession\" ADD CONSTRAINT \"call_session_counters_76e4cfac\" CHECK (\"reservedIntervals\" >= 0 AND \"billedIntervals\" >= 0 AND \"billedIntervals\" <= \"reservedIntervals\" AND \"durationSeconds\" >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"call_session_counters_76e4cfac\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "call_session_counters_76e4cfac",
+          "public",
+          "\"public\".\"CallSession\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CallSession.CallSession_status_expiresAt_idx_c206f415",
+    "label": "Create index \"CallSession_status_expiresAt_idx_c206f415\" on \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CallSession_status_expiresAt_idx_c206f415",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CallSession_status_expiresAt_idx_c206f415\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CallSession_status_expiresAt_idx_c206f415\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CallSession_status_expiresAt_idx_c206f415\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CallSession_status_expiresAt_idx_c206f415\"",
+        "sql": "CREATE INDEX \"CallSession_status_expiresAt_idx_c206f415\" ON \"public\".\"CallSession\" (\"status\", \"expiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CallSession_status_expiresAt_idx_c206f415\" exists on \"CallSession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CallSession_status_expiresAt_idx_c206f415\"",
+          "i",
+          "I",
+          "\"public\".\"CallSession\"",
+          "btree",
+          "[\"status\",\"expiresAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CallSession.call_one_open_per_customer_d60cee0c",
+    "label": "Create index \"call_one_open_per_customer_d60cee0c\" on \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "call_one_open_per_customer_d60cee0c",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"call_one_open_per_customer_d60cee0c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"call_one_open_per_customer_d60cee0c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"call_one_open_per_customer_d60cee0c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"call_one_open_per_customer_d60cee0c\"",
+        "sql": "CREATE UNIQUE INDEX \"call_one_open_per_customer_d60cee0c\" ON \"public\".\"CallSession\" (\"customerId\") WHERE ((\"status\" IN ('REQUESTED', 'ACCEPTED', 'CONNECTING', 'ACTIVE')))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"call_one_open_per_customer_d60cee0c\" exists on \"CallSession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"call_one_open_per_customer_d60cee0c\"",
+          "i",
+          "I",
+          "\"public\".\"CallSession\"",
+          "btree",
+          "[\"customerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CallSession.call_one_open_per_host_cd156e56",
+    "label": "Create index \"call_one_open_per_host_cd156e56\" on \"CallSession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "call_one_open_per_host_cd156e56",
+        "table": "CallSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"call_one_open_per_host_cd156e56\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"call_one_open_per_host_cd156e56\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"call_one_open_per_host_cd156e56\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"call_one_open_per_host_cd156e56\"",
+        "sql": "CREATE UNIQUE INDEX \"call_one_open_per_host_cd156e56\" ON \"public\".\"CallSession\" (\"hostId\") WHERE ((\"status\" IN ('REQUESTED', 'ACCEPTED', 'CONNECTING', 'ACTIVE')))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"call_one_open_per_host_cd156e56\" exists on \"CallSession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"call_one_open_per_host_cd156e56\"",
+          "i",
+          "I",
+          "\"public\".\"CallSession\"",
+          "btree",
+          "[\"hostId\"]"
+        ]
+      }
+    ]
+  }
+]

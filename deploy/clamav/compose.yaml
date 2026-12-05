@@ -1,0 +1,33 @@
+# ClamAV daemon for KYC document scanning.
+#   docker compose -f deploy/clamav/compose.yaml up -d
+#
+# Security: clamd has no authentication or TLS. It is published on 127.0.0.1 only; in production
+# run it on a private network next to the app (or share a Unix socket) and never publish 3310
+# publicly. Pin the image by digest in production.
+services:
+  clamav:
+    image: clamav/clamav:1.4
+    container_name: chilltalk-clamav
+    ports:
+      - "127.0.0.1:3310:3310"
+    volumes:
+      # Signature databases persist across restarts, so a restart does not re-download ~300 MB.
+      - clamav-db:/var/lib/clamav
+    environment:
+      CLAMAV_NO_MILTERD: "true"
+      # freshclam runs inside the container and refreshes signatures (default: every 2 hours).
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 4g
+          cpus: "1.0"
+    restart: unless-stopped
+
+volumes:
+  clamav-db:

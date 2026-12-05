@@ -1,0 +1,247 @@
+[
+  {
+    "id": "table.HostProfileRevision",
+    "label": "Create table \"HostProfileRevision\"",
+    "summary": "Creates table \"HostProfileRevision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "HostProfileRevision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HostProfileRevision\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileRevision\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"HostProfileRevision\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"HostProfileRevision\"",
+        "sql": "CREATE TABLE \"public\".\"HostProfileRevision\" (\n  \"bio\" text,\n  \"categoryIds\" text[] DEFAULT '{}' NOT NULL,\n  \"changedFields\" text[] DEFAULT '{}' NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"decisionReason\" text,\n  \"gender\" text,\n  \"hostId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"languages\" text[] DEFAULT '{}' NOT NULL,\n  \"profileImage\" text,\n  \"reviewedAt\" timestamptz(3),\n  \"reviewedBy\" text,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"submittedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"supersededAt\" timestamptz(3),\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"HostProfileRevision_categoryIds_elem_not_null_22b48027\" CHECK (array_position(\"categoryIds\", NULL) IS NULL),\n  CONSTRAINT \"HostProfileRevision_changedFields_elem_not_null_e9400b21\" CHECK (array_position(\"changedFields\", NULL) IS NULL),\n  CONSTRAINT \"HostProfileRevision_languages_elem_not_null_d4aa0a00\" CHECK (array_position(\"languages\", NULL) IS NULL),\n  CONSTRAINT \"HostProfileRevision_status_check_a9eb1371\" CHECK (\"status\" IN ('NOT_SUBMITTED', 'PENDING', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'RESUBMISSION_REQUIRED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HostProfileRevision\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileRevision\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostProfileRevision\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.HostProfileRevision.HostProfileRevision_hostId_idx_05205577",
+    "label": "Create index \"HostProfileRevision_hostId_idx_05205577\" on \"HostProfileRevision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostProfileRevision_hostId_idx_05205577",
+        "table": "HostProfileRevision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostProfileRevision_hostId_idx_05205577\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileRevision_hostId_idx_05205577\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostProfileRevision_hostId_idx_05205577\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostProfileRevision_hostId_idx_05205577\"",
+        "sql": "CREATE INDEX \"HostProfileRevision_hostId_idx_05205577\" ON \"public\".\"HostProfileRevision\" (\"hostId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostProfileRevision_hostId_idx_05205577\" exists on \"HostProfileRevision\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileRevision_hostId_idx_05205577\"",
+          "i",
+          "I",
+          "\"public\".\"HostProfileRevision\"",
+          "btree",
+          "[\"hostId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostProfileRevision.HostProfileRevision_hostId_status_idx_8e08345f",
+    "label": "Create index \"HostProfileRevision_hostId_status_idx_8e08345f\" on \"HostProfileRevision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostProfileRevision_hostId_status_idx_8e08345f",
+        "table": "HostProfileRevision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostProfileRevision_hostId_status_idx_8e08345f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileRevision_hostId_status_idx_8e08345f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostProfileRevision_hostId_status_idx_8e08345f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostProfileRevision_hostId_status_idx_8e08345f\"",
+        "sql": "CREATE INDEX \"HostProfileRevision_hostId_status_idx_8e08345f\" ON \"public\".\"HostProfileRevision\" (\"hostId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostProfileRevision_hostId_status_idx_8e08345f\" exists on \"HostProfileRevision\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileRevision_hostId_status_idx_8e08345f\"",
+          "i",
+          "I",
+          "\"public\".\"HostProfileRevision\"",
+          "btree",
+          "[\"hostId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostProfileRevision.HostProfileRevision_status_submittedAt_idx_0938dd64",
+    "label": "Create index \"HostProfileRevision_status_submittedAt_idx_0938dd64\" on \"HostProfileRevision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostProfileRevision_status_submittedAt_idx_0938dd64",
+        "table": "HostProfileRevision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostProfileRevision_status_submittedAt_idx_0938dd64\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileRevision_status_submittedAt_idx_0938dd64\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostProfileRevision_status_submittedAt_idx_0938dd64\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostProfileRevision_status_submittedAt_idx_0938dd64\"",
+        "sql": "CREATE INDEX \"HostProfileRevision_status_submittedAt_idx_0938dd64\" ON \"public\".\"HostProfileRevision\" (\"status\", \"submittedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostProfileRevision_status_submittedAt_idx_0938dd64\" exists on \"HostProfileRevision\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileRevision_status_submittedAt_idx_0938dd64\"",
+          "i",
+          "I",
+          "\"public\".\"HostProfileRevision\"",
+          "btree",
+          "[\"status\",\"submittedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HostProfileRevision.HostProfileRevision_hostId_fkey",
+    "label": "Add foreign key \"HostProfileRevision_hostId_fkey\" on \"HostProfileRevision\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HostProfileRevision_hostId_fkey",
+        "table": "HostProfileRevision"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"HostProfileRevision_hostId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostProfileRevision_hostId_fkey",
+          "public",
+          "\"public\".\"HostProfileRevision\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"HostProfileRevision_hostId_fkey\" on \"HostProfileRevision\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"HostProfileRevision_hostId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfileRevision\"\nADD CONSTRAINT \"HostProfileRevision_hostId_fkey\"\nFOREIGN KEY (\"hostId\")\nREFERENCES \"public\".\"HostProfile\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"HostProfileRevision_hostId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "HostProfileRevision_hostId_fkey",
+          "public",
+          "\"public\".\"HostProfileRevision\"",
+          "f",
+          "[\"hostId\"]",
+          "\"public\".\"HostProfile\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

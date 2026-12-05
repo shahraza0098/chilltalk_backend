@@ -7,17 +7,35 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "contract:emit": "prisma contract emit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "contract:emit": "prisma contract emit",
+    "kyc:scan-sweep": "tsx scripts/kyc-scan-sweep.ts",
+    "test:live": "vitest run --config vitest.live.config.mts",
+    "admin:role": "tsx scripts/admin-role.ts",
+    "realtime": "tsx src/realtime/main.ts",
+    "worker": "tsx src/worker/main.ts",
+    "redis:check": "tsx scripts/redis-check.mts",
+    "livekit:check": "tsx scripts/livekit-check.mts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.10.7",
     "@prisma/orm-postgres": "8.0.0-rc.24",
+    "@socket.io/redis-adapter": "8.3.0",
+    "@socket.io/redis-emitter": "5.1.0",
+    "@supabase/supabase-js": "2.119.0",
+    "bullmq": "6.7.2",
     "dotenv": "^18.0.10",
+    "ioredis": "6.0.0",
+    "livekit-server-sdk": "2.19.2",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "socket.io": "4.8.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@livekit/rtc-node": "1.2.1",
     "@prisma/cli-engine": "0.10.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
@@ -26,9 +44,11 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "prisma": "8.0.0-rc.34",
+    "socket.io-client": "4.8.4",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.1"
   },
   "packageManager": "pnpm@9.15.6"
 }

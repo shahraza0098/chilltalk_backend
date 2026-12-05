@@ -1,0 +1,360 @@
+[
+  {
+    "id": "column.public.HostProfile.applicationDecisionReason",
+    "label": "Add column \"applicationDecisionReason\" to \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "applicationDecisionReason",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"applicationDecisionReason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationDecisionReason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"applicationDecisionReason\" on \"HostProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"applicationDecisionReason\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfile\" ADD COLUMN \"applicationDecisionReason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"applicationDecisionReason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationDecisionReason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"applicationDecisionReason\" on \"HostProfile\""
+        }
+      },
+      {
+        "description": "verify column \"applicationDecisionReason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationDecisionReason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostProfile.applicationReviewedAt",
+    "label": "Add column \"applicationReviewedAt\" to \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "applicationReviewedAt",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"applicationReviewedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationReviewedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"applicationReviewedAt\" on \"HostProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"applicationReviewedAt\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfile\" ADD COLUMN \"applicationReviewedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"applicationReviewedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationReviewedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"applicationReviewedAt\" on \"HostProfile\""
+        }
+      },
+      {
+        "description": "verify column \"applicationReviewedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationReviewedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostProfile.applicationReviewedBy",
+    "label": "Add column \"applicationReviewedBy\" to \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "applicationReviewedBy",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"applicationReviewedBy\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationReviewedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"applicationReviewedBy\" on \"HostProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"applicationReviewedBy\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfile\" ADD COLUMN \"applicationReviewedBy\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"applicationReviewedBy\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationReviewedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"applicationReviewedBy\" on \"HostProfile\""
+        }
+      },
+      {
+        "description": "verify column \"applicationReviewedBy\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationReviewedBy",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostProfile.applicationSubmittedAt",
+    "label": "Add column \"applicationSubmittedAt\" to \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "applicationSubmittedAt",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"applicationSubmittedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationSubmittedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"applicationSubmittedAt\" on \"HostProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"applicationSubmittedAt\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfile\" ADD COLUMN \"applicationSubmittedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"applicationSubmittedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationSubmittedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"applicationSubmittedAt\" on \"HostProfile\""
+        }
+      },
+      {
+        "description": "verify column \"applicationSubmittedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationSubmittedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostProfile.applicationVersion",
+    "label": "Add column \"applicationVersion\" to \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "applicationVersion",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"applicationVersion\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationVersion"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"applicationVersion\" on \"HostProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"applicationVersion\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfile\" ADD COLUMN \"applicationVersion\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"applicationVersion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationVersion"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"applicationVersion\" on \"HostProfile\""
+        }
+      },
+      {
+        "description": "verify column \"applicationVersion\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationVersion",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"applicationVersion\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "HostProfile",
+          "applicationVersion",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostProfile.HostProfile_review_queue_idx",
+    "label": "Create index \"HostProfile_review_queue_idx\" on \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostProfile_review_queue_idx",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostProfile_review_queue_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfile_review_queue_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostProfile_review_queue_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostProfile_review_queue_idx\"",
+        "sql": "CREATE INDEX \"HostProfile_review_queue_idx\" ON \"public\".\"HostProfile\" (\"verificationStatus\", \"applicationSubmittedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostProfile_review_queue_idx\" exists on \"HostProfile\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfile_review_queue_idx\"",
+          "i",
+          "I",
+          "\"public\".\"HostProfile\"",
+          "btree",
+          "[\"verificationStatus\",\"applicationSubmittedAt\"]"
+        ]
+      }
+    ]
+  }
+]

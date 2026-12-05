@@ -1,0 +1,344 @@
+[
+  {
+    "id": "dropCheckConstraint.HostKycAuditEvent.HostKycAuditEvent_action_check_aad9def3",
+    "label": "Drop check constraint \"HostKycAuditEvent_action_check_aad9def3\" on \"HostKycAuditEvent\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "HostKycAuditEvent_action_check_aad9def3",
+        "table": "HostKycAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostKycAuditEvent_action_check_aad9def3\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostKycAuditEvent_action_check_aad9def3",
+          "public",
+          "\"public\".\"HostKycAuditEvent\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"HostKycAuditEvent_action_check_aad9def3\" on \"HostKycAuditEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"HostKycAuditEvent_action_check_aad9def3\"",
+        "sql": "ALTER TABLE \"public\".\"HostKycAuditEvent\" DROP CONSTRAINT \"HostKycAuditEvent_action_check_aad9def3\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"HostKycAuditEvent_action_check_aad9def3\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostKycAuditEvent_action_check_aad9def3",
+          "public",
+          "\"public\".\"HostKycAuditEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostKycAuditEvent_action_check_aad9def3\" on \"HostKycAuditEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.HostProfileImage",
+    "label": "Create table \"HostProfileImage\"",
+    "summary": "Creates table \"HostProfileImage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "HostProfileImage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HostProfileImage\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileImage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"HostProfileImage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"HostProfileImage\"",
+        "sql": "CREATE TABLE \"public\".\"HostProfileImage\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"hostId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"mimeType\" text NOT NULL,\n  \"scanEngine\" text,\n  \"sha256\" text NOT NULL,\n  \"sizeBytes\" int4 NOT NULL,\n  \"storageKey\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HostProfileImage\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileImage\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostProfileImage\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.HostKycAuditEvent.HostKycAuditEvent_action_check_0058be7e",
+    "label": "Add check constraint \"HostKycAuditEvent_action_check_0058be7e\" on \"HostKycAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "HostKycAuditEvent_action_check_0058be7e",
+        "table": "HostKycAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostKycAuditEvent_action_check_0058be7e\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostKycAuditEvent_action_check_0058be7e",
+          "public",
+          "\"public\".\"HostKycAuditEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostKycAuditEvent_action_check_0058be7e\" on \"HostKycAuditEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"HostKycAuditEvent_action_check_0058be7e\"",
+        "sql": "ALTER TABLE \"public\".\"HostKycAuditEvent\" ADD CONSTRAINT \"HostKycAuditEvent_action_check_0058be7e\" CHECK (\"action\" IN ('UPLOAD_URL_ISSUED', 'DOCUMENT_ADDED', 'DOCUMENT_REPLACED', 'DOCUMENT_DELETED', 'SUBMITTED', 'RESUBMITTED', 'DOCUMENTS_ACCESSED', 'APPROVED', 'REJECTED', 'RESUBMISSION_REQUESTED', 'REOPENED', 'DOCUMENT_SCAN_CLEAN', 'DOCUMENT_INFECTED', 'DOCUMENT_SCAN_FAILED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"HostKycAuditEvent_action_check_0058be7e\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "HostKycAuditEvent_action_check_0058be7e",
+          "public",
+          "\"public\".\"HostKycAuditEvent\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.HostProfileImage.HostProfileImage_storageKey_key",
+    "label": "Add unique constraint on \"HostProfileImage\" (storageKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "HostProfileImage_storageKey_key",
+        "table": "HostProfileImage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostProfileImage_storageKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostProfileImage_storageKey_key",
+          "public",
+          "\"public\".\"HostProfileImage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostProfileImage_storageKey_key\" on \"HostProfileImage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"HostProfileImage_storageKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfileImage\" ADD CONSTRAINT \"HostProfileImage_storageKey_key\" UNIQUE (\"storageKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"HostProfileImage_storageKey_key\" exists on (storageKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "HostProfileImage_storageKey_key",
+          "public",
+          "\"public\".\"HostProfileImage\"",
+          "u",
+          "[\"storageKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostProfileImage.HostProfileImage_hostId_createdAt_idx_f64437ac",
+    "label": "Create index \"HostProfileImage_hostId_createdAt_idx_f64437ac\" on \"HostProfileImage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostProfileImage_hostId_createdAt_idx_f64437ac",
+        "table": "HostProfileImage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostProfileImage_hostId_createdAt_idx_f64437ac\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileImage_hostId_createdAt_idx_f64437ac\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostProfileImage_hostId_createdAt_idx_f64437ac\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostProfileImage_hostId_createdAt_idx_f64437ac\"",
+        "sql": "CREATE INDEX \"HostProfileImage_hostId_createdAt_idx_f64437ac\" ON \"public\".\"HostProfileImage\" (\"hostId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostProfileImage_hostId_createdAt_idx_f64437ac\" exists on \"HostProfileImage\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileImage_hostId_createdAt_idx_f64437ac\"",
+          "i",
+          "I",
+          "\"public\".\"HostProfileImage\"",
+          "btree",
+          "[\"hostId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostProfileImage.HostProfileImage_hostId_idx_05205577",
+    "label": "Create index \"HostProfileImage_hostId_idx_05205577\" on \"HostProfileImage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostProfileImage_hostId_idx_05205577",
+        "table": "HostProfileImage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostProfileImage_hostId_idx_05205577\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileImage_hostId_idx_05205577\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostProfileImage_hostId_idx_05205577\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostProfileImage_hostId_idx_05205577\"",
+        "sql": "CREATE INDEX \"HostProfileImage_hostId_idx_05205577\" ON \"public\".\"HostProfileImage\" (\"hostId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostProfileImage_hostId_idx_05205577\" exists on \"HostProfileImage\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfileImage_hostId_idx_05205577\"",
+          "i",
+          "I",
+          "\"public\".\"HostProfileImage\"",
+          "btree",
+          "[\"hostId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HostProfileImage.HostProfileImage_hostId_fkey",
+    "label": "Add foreign key \"HostProfileImage_hostId_fkey\" on \"HostProfileImage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HostProfileImage_hostId_fkey",
+        "table": "HostProfileImage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"HostProfileImage_hostId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostProfileImage_hostId_fkey",
+          "public",
+          "\"public\".\"HostProfileImage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"HostProfileImage_hostId_fkey\" on \"HostProfileImage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"HostProfileImage_hostId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfileImage\"\nADD CONSTRAINT \"HostProfileImage_hostId_fkey\"\nFOREIGN KEY (\"hostId\")\nREFERENCES \"public\".\"HostProfile\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"HostProfileImage_hostId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "HostProfileImage_hostId_fkey",
+          "public",
+          "\"public\".\"HostProfileImage\"",
+          "f",
+          "[\"hostId\"]",
+          "\"public\".\"HostProfile\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

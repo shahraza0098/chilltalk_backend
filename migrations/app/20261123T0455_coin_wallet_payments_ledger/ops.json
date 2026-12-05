@@ -1,0 +1,2136 @@
+[
+  {
+    "id": "table.CoinHold",
+    "label": "Create table \"CoinHold\"",
+    "summary": "Creates table \"CoinHold\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CoinHold"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CoinHold\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CoinHold\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CoinHold\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CoinHold\"",
+        "sql": "CREATE TABLE \"public\".\"CoinHold\" (\n  \"amountCoins\" int8 NOT NULL,\n  \"capturedCoins\" int8 DEFAULT '0'::int8 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"expiresAt\" timestamptz(3) NOT NULL,\n  \"holdKey\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"referenceId\" text,\n  \"referenceType\" text,\n  \"status\" text DEFAULT 'HELD' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"walletId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"CoinHold_status_check_00ffdb64\" CHECK (\"status\" IN ('HELD', 'CAPTURED', 'RELEASED')),\n  CONSTRAINT \"coin_hold_amounts_69d391a9\" CHECK (\"amountCoins\" > 0 AND \"capturedCoins\" >= 0 AND \"capturedCoins\" <= \"amountCoins\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CoinHold\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CoinHold\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CoinHold\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.CoinLedgerEntry.actorUserId",
+    "label": "Add column \"actorUserId\" to \"CoinLedgerEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "actorUserId",
+        "table": "CoinLedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"actorUserId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "actorUserId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"actorUserId\" on \"CoinLedgerEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"actorUserId\"",
+        "sql": "ALTER TABLE \"public\".\"CoinLedgerEntry\" ADD COLUMN \"actorUserId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"actorUserId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "actorUserId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"actorUserId\" on \"CoinLedgerEntry\""
+        }
+      },
+      {
+        "description": "verify column \"actorUserId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "actorUserId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.CoinLedgerEntry.reason",
+    "label": "Add column \"reason\" to \"CoinLedgerEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reason",
+        "table": "CoinLedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "reason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"reason\" on \"CoinLedgerEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reason\"",
+        "sql": "ALTER TABLE \"public\".\"CoinLedgerEntry\" ADD COLUMN \"reason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "reason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"reason\" on \"CoinLedgerEntry\""
+        }
+      },
+      {
+        "description": "verify column \"reason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "reason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.CoinPackage.effectiveFrom",
+    "label": "Add column \"effectiveFrom\" to \"CoinPackage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "effectiveFrom",
+        "table": "CoinPackage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"effectiveFrom\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinPackage",
+          "effectiveFrom"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"effectiveFrom\" on \"CoinPackage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"effectiveFrom\"",
+        "sql": "ALTER TABLE \"public\".\"CoinPackage\" ADD COLUMN \"effectiveFrom\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"effectiveFrom\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinPackage",
+          "effectiveFrom"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"effectiveFrom\" on \"CoinPackage\""
+        }
+      },
+      {
+        "description": "verify column \"effectiveFrom\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CoinPackage",
+          "effectiveFrom",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.CoinPackage.effectiveUntil",
+    "label": "Add column \"effectiveUntil\" to \"CoinPackage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "effectiveUntil",
+        "table": "CoinPackage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"effectiveUntil\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinPackage",
+          "effectiveUntil"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"effectiveUntil\" on \"CoinPackage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"effectiveUntil\"",
+        "sql": "ALTER TABLE \"public\".\"CoinPackage\" ADD COLUMN \"effectiveUntil\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"effectiveUntil\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinPackage",
+          "effectiveUntil"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"effectiveUntil\" on \"CoinPackage\""
+        }
+      },
+      {
+        "description": "verify column \"effectiveUntil\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CoinPackage",
+          "effectiveUntil",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.CoinPackage.version",
+    "label": "Add column \"version\" to \"CoinPackage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "version",
+        "table": "CoinPackage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"version\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinPackage",
+          "version"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"version\" on \"CoinPackage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"version\"",
+        "sql": "ALTER TABLE \"public\".\"CoinPackage\" ADD COLUMN \"version\" int4 DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"version\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinPackage",
+          "version"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"version\" on \"CoinPackage\""
+        }
+      },
+      {
+        "description": "verify column \"version\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CoinPackage",
+          "version",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"version\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinPackage",
+          "version",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.CoinWallet.heldCoins",
+    "label": "Add column \"heldCoins\" to \"CoinWallet\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "heldCoins",
+        "table": "CoinWallet"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"heldCoins\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinWallet",
+          "heldCoins"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"heldCoins\" on \"CoinWallet\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"heldCoins\"",
+        "sql": "ALTER TABLE \"public\".\"CoinWallet\" ADD COLUMN \"heldCoins\" int8 DEFAULT '0'::int8 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"heldCoins\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinWallet",
+          "heldCoins"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"heldCoins\" on \"CoinWallet\""
+        }
+      },
+      {
+        "description": "verify column \"heldCoins\" has type \"bigint\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CoinWallet",
+          "heldCoins",
+          "bigint"
+        ]
+      },
+      {
+        "description": "verify column \"heldCoins\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinWallet",
+          "heldCoins",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.PaymentOrder.expiresAt",
+    "label": "Add column \"expiresAt\" to \"PaymentOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "expiresAt",
+        "table": "PaymentOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"expiresAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "expiresAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"expiresAt\" on \"PaymentOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"expiresAt\"",
+        "sql": "ALTER TABLE \"public\".\"PaymentOrder\" ADD COLUMN \"expiresAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"expiresAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "expiresAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"expiresAt\" on \"PaymentOrder\""
+        }
+      },
+      {
+        "description": "verify column \"expiresAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "expiresAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.PaymentOrder.failureReason",
+    "label": "Add column \"failureReason\" to \"PaymentOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "failureReason",
+        "table": "PaymentOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"failureReason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "failureReason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"failureReason\" on \"PaymentOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"failureReason\"",
+        "sql": "ALTER TABLE \"public\".\"PaymentOrder\" ADD COLUMN \"failureReason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"failureReason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "failureReason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"failureReason\" on \"PaymentOrder\""
+        }
+      },
+      {
+        "description": "verify column \"failureReason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "failureReason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.PaymentOrder.packageName",
+    "label": "Add column \"packageName\" to \"PaymentOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "packageName",
+        "table": "PaymentOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"packageName\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "packageName"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"packageName\" on \"PaymentOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"packageName\"",
+        "sql": "ALTER TABLE \"public\".\"PaymentOrder\" ADD COLUMN \"packageName\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"packageName\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "packageName"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"packageName\" on \"PaymentOrder\""
+        }
+      },
+      {
+        "description": "verify column \"packageName\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "packageName",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.PaymentOrder.packageVersion",
+    "label": "Add column \"packageVersion\" to \"PaymentOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "packageVersion",
+        "table": "PaymentOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"packageVersion\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "packageVersion"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"packageVersion\" on \"PaymentOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"packageVersion\"",
+        "sql": "ALTER TABLE \"public\".\"PaymentOrder\" ADD COLUMN \"packageVersion\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"packageVersion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "packageVersion"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"packageVersion\" on \"PaymentOrder\""
+        }
+      },
+      {
+        "description": "verify column \"packageVersion\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "packageVersion",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.PaymentOrder.refundedPaise",
+    "label": "Add column \"refundedPaise\" to \"PaymentOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "refundedPaise",
+        "table": "PaymentOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"refundedPaise\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "refundedPaise"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"refundedPaise\" on \"PaymentOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"refundedPaise\"",
+        "sql": "ALTER TABLE \"public\".\"PaymentOrder\" ADD COLUMN \"refundedPaise\" int8 DEFAULT '0'::int8 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"refundedPaise\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "refundedPaise"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"refundedPaise\" on \"PaymentOrder\""
+        }
+      },
+      {
+        "description": "verify column \"refundedPaise\" has type \"bigint\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "refundedPaise",
+          "bigint"
+        ]
+      },
+      {
+        "description": "verify column \"refundedPaise\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentOrder",
+          "refundedPaise",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.PaymentWebhookEvent.paymentOrderId",
+    "label": "Add column \"paymentOrderId\" to \"PaymentWebhookEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "paymentOrderId",
+        "table": "PaymentWebhookEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"paymentOrderId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentWebhookEvent",
+          "paymentOrderId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"paymentOrderId\" on \"PaymentWebhookEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"paymentOrderId\"",
+        "sql": "ALTER TABLE \"public\".\"PaymentWebhookEvent\" ADD COLUMN \"paymentOrderId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"paymentOrderId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentWebhookEvent",
+          "paymentOrderId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"paymentOrderId\" on \"PaymentWebhookEvent\""
+        }
+      },
+      {
+        "description": "verify column \"paymentOrderId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "PaymentWebhookEvent",
+          "paymentOrderId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Refund.bonusCoinsReversed",
+    "label": "Add column \"bonusCoinsReversed\" to \"Refund\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "bonusCoinsReversed",
+        "table": "Refund"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"bonusCoinsReversed\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "bonusCoinsReversed"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"bonusCoinsReversed\" on \"Refund\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"bonusCoinsReversed\"",
+        "sql": "ALTER TABLE \"public\".\"Refund\" ADD COLUMN \"bonusCoinsReversed\" int8 DEFAULT '0'::int8 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"bonusCoinsReversed\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "bonusCoinsReversed"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"bonusCoinsReversed\" on \"Refund\""
+        }
+      },
+      {
+        "description": "verify column \"bonusCoinsReversed\" has type \"bigint\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "bonusCoinsReversed",
+          "bigint"
+        ]
+      },
+      {
+        "description": "verify column \"bonusCoinsReversed\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "bonusCoinsReversed",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Refund.failureReason",
+    "label": "Add column \"failureReason\" to \"Refund\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "failureReason",
+        "table": "Refund"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"failureReason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "failureReason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"failureReason\" on \"Refund\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"failureReason\"",
+        "sql": "ALTER TABLE \"public\".\"Refund\" ADD COLUMN \"failureReason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"failureReason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "failureReason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"failureReason\" on \"Refund\""
+        }
+      },
+      {
+        "description": "verify column \"failureReason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "failureReason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Refund.purchasedCoinsReversed",
+    "label": "Add column \"purchasedCoinsReversed\" to \"Refund\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "purchasedCoinsReversed",
+        "table": "Refund"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"purchasedCoinsReversed\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "purchasedCoinsReversed"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"purchasedCoinsReversed\" on \"Refund\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"purchasedCoinsReversed\"",
+        "sql": "ALTER TABLE \"public\".\"Refund\" ADD COLUMN \"purchasedCoinsReversed\" int8 DEFAULT '0'::int8 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"purchasedCoinsReversed\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "purchasedCoinsReversed"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"purchasedCoinsReversed\" on \"Refund\""
+        }
+      },
+      {
+        "description": "verify column \"purchasedCoinsReversed\" has type \"bigint\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "purchasedCoinsReversed",
+          "bigint"
+        ]
+      },
+      {
+        "description": "verify column \"purchasedCoinsReversed\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "purchasedCoinsReversed",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Refund.requestedBy",
+    "label": "Add column \"requestedBy\" to \"Refund\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "requestedBy",
+        "table": "Refund"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"requestedBy\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "requestedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"requestedBy\" on \"Refund\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"requestedBy\"",
+        "sql": "ALTER TABLE \"public\".\"Refund\" ADD COLUMN \"requestedBy\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"requestedBy\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "requestedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"requestedBy\" on \"Refund\""
+        }
+      },
+      {
+        "description": "verify column \"requestedBy\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "requestedBy",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Refund.settledAt",
+    "label": "Add column \"settledAt\" to \"Refund\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "settledAt",
+        "table": "Refund"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"settledAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "settledAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"settledAt\" on \"Refund\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"settledAt\"",
+        "sql": "ALTER TABLE \"public\".\"Refund\" ADD COLUMN \"settledAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"settledAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "settledAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"settledAt\" on \"Refund\""
+        }
+      },
+      {
+        "description": "verify column \"settledAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Refund",
+          "settledAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.CoinLedgerEntry.balanceAfterCoins",
+    "label": "Add column balanceAfterCoins to CoinLedgerEntry",
+    "summary": "Adds column balanceAfterCoins to table CoinLedgerEntry",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CoinLedgerEntry"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"balanceAfterCoins\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "balanceAfterCoins"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"balanceAfterCoins\" on \"CoinLedgerEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"balanceAfterCoins\"",
+        "sql": "ALTER TABLE \"public\".\"CoinLedgerEntry\" ADD COLUMN \"balanceAfterCoins\" int8 DEFAULT (0) NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"balanceAfterCoins\"",
+        "sql": "ALTER TABLE \"public\".\"CoinLedgerEntry\" ALTER COLUMN \"balanceAfterCoins\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"balanceAfterCoins\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "balanceAfterCoins"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"balanceAfterCoins\" on \"CoinLedgerEntry\""
+        }
+      },
+      {
+        "description": "verify column \"balanceAfterCoins\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "balanceAfterCoins",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"balanceAfterCoins\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "balanceAfterCoins"
+        ]
+      },
+      {
+        "description": "verify column \"balanceAfterCoins\" has type \"bigint\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "balanceAfterCoins",
+          "bigint"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.CoinLedgerEntry.operationKey",
+    "label": "Add column operationKey to CoinLedgerEntry",
+    "summary": "Adds column operationKey to table CoinLedgerEntry",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CoinLedgerEntry"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"operationKey\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "operationKey"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"operationKey\" on \"CoinLedgerEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"operationKey\"",
+        "sql": "ALTER TABLE \"public\".\"CoinLedgerEntry\" ADD COLUMN \"operationKey\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"operationKey\"",
+        "sql": "ALTER TABLE \"public\".\"CoinLedgerEntry\" ALTER COLUMN \"operationKey\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"operationKey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "operationKey"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"operationKey\" on \"CoinLedgerEntry\""
+        }
+      },
+      {
+        "description": "verify column \"operationKey\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "operationKey",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"operationKey\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "operationKey"
+        ]
+      },
+      {
+        "description": "verify column \"operationKey\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CoinLedgerEntry",
+          "operationKey",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.CoinHold.CoinHold_holdKey_key",
+    "label": "Add unique constraint on \"CoinHold\" (holdKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "CoinHold_holdKey_key",
+        "table": "CoinHold"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CoinHold_holdKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CoinHold_holdKey_key",
+          "public",
+          "\"public\".\"CoinHold\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CoinHold_holdKey_key\" on \"CoinHold\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"CoinHold_holdKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"CoinHold\" ADD CONSTRAINT \"CoinHold_holdKey_key\" UNIQUE (\"holdKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"CoinHold_holdKey_key\" exists on (holdKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "CoinHold_holdKey_key",
+          "public",
+          "\"public\".\"CoinHold\"",
+          "u",
+          "[\"holdKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.CoinLedgerEntry.coin_ledger_amounts_aeff2ff4",
+    "label": "Add check constraint \"coin_ledger_amounts_aeff2ff4\" on \"CoinLedgerEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "coin_ledger_amounts_aeff2ff4",
+        "table": "CoinLedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"coin_ledger_amounts_aeff2ff4\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "coin_ledger_amounts_aeff2ff4",
+          "public",
+          "\"public\".\"CoinLedgerEntry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"coin_ledger_amounts_aeff2ff4\" on \"CoinLedgerEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"coin_ledger_amounts_aeff2ff4\"",
+        "sql": "ALTER TABLE \"public\".\"CoinLedgerEntry\" ADD CONSTRAINT \"coin_ledger_amounts_aeff2ff4\" CHECK (\"deltaCoins\" <> 0 AND \"balanceAfterCoins\" >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"coin_ledger_amounts_aeff2ff4\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "coin_ledger_amounts_aeff2ff4",
+          "public",
+          "\"public\".\"CoinLedgerEntry\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.CoinLot.coin_lot_amounts_ac129df6",
+    "label": "Add check constraint \"coin_lot_amounts_ac129df6\" on \"CoinLot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "coin_lot_amounts_ac129df6",
+        "table": "CoinLot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"coin_lot_amounts_ac129df6\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "coin_lot_amounts_ac129df6",
+          "public",
+          "\"public\".\"CoinLot\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"coin_lot_amounts_ac129df6\" on \"CoinLot\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"coin_lot_amounts_ac129df6\"",
+        "sql": "ALTER TABLE \"public\".\"CoinLot\" ADD CONSTRAINT \"coin_lot_amounts_ac129df6\" CHECK (\"originalCoins\" > 0 AND \"remainingCoins\" >= 0 AND \"remainingCoins\" <= \"originalCoins\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"coin_lot_amounts_ac129df6\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "coin_lot_amounts_ac129df6",
+          "public",
+          "\"public\".\"CoinLot\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.CoinPackage.coin_package_amounts_c0f629cf",
+    "label": "Add check constraint \"coin_package_amounts_c0f629cf\" on \"CoinPackage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "coin_package_amounts_c0f629cf",
+        "table": "CoinPackage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"coin_package_amounts_c0f629cf\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "coin_package_amounts_c0f629cf",
+          "public",
+          "\"public\".\"CoinPackage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"coin_package_amounts_c0f629cf\" on \"CoinPackage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"coin_package_amounts_c0f629cf\"",
+        "sql": "ALTER TABLE \"public\".\"CoinPackage\" ADD CONSTRAINT \"coin_package_amounts_c0f629cf\" CHECK (\"pricePaise\" > 0 AND \"baseCoins\" > 0 AND \"bonusCoins\" >= 0 AND \"currency\" = 'INR')"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"coin_package_amounts_c0f629cf\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "coin_package_amounts_c0f629cf",
+          "public",
+          "\"public\".\"CoinPackage\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.CoinWallet.coin_wallet_balance_440f1cd4",
+    "label": "Add check constraint \"coin_wallet_balance_440f1cd4\" on \"CoinWallet\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "coin_wallet_balance_440f1cd4",
+        "table": "CoinWallet"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"coin_wallet_balance_440f1cd4\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "coin_wallet_balance_440f1cd4",
+          "public",
+          "\"public\".\"CoinWallet\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"coin_wallet_balance_440f1cd4\" on \"CoinWallet\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"coin_wallet_balance_440f1cd4\"",
+        "sql": "ALTER TABLE \"public\".\"CoinWallet\" ADD CONSTRAINT \"coin_wallet_balance_440f1cd4\" CHECK (\"purchasedCoins\" >= 0 AND \"bonusCoins\" >= 0 AND \"heldCoins\" >= 0 AND \"heldCoins\" <= \"purchasedCoins\" + \"bonusCoins\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"coin_wallet_balance_440f1cd4\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "coin_wallet_balance_440f1cd4",
+          "public",
+          "\"public\".\"CoinWallet\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.LedgerEntry.ledger_entry_one_side_987f1a2f",
+    "label": "Add check constraint \"ledger_entry_one_side_987f1a2f\" on \"LedgerEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ledger_entry_one_side_987f1a2f",
+        "table": "LedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ledger_entry_one_side_987f1a2f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ledger_entry_one_side_987f1a2f",
+          "public",
+          "\"public\".\"LedgerEntry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ledger_entry_one_side_987f1a2f\" on \"LedgerEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ledger_entry_one_side_987f1a2f\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerEntry\" ADD CONSTRAINT \"ledger_entry_one_side_987f1a2f\" CHECK (\"debitPaise\" >= 0 AND \"creditPaise\" >= 0 AND ((\"debitPaise\" = 0) <> (\"creditPaise\" = 0)))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ledger_entry_one_side_987f1a2f\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ledger_entry_one_side_987f1a2f",
+          "public",
+          "\"public\".\"LedgerEntry\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.PaymentOrder.payment_order_amounts_e9596f77",
+    "label": "Add check constraint \"payment_order_amounts_e9596f77\" on \"PaymentOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "payment_order_amounts_e9596f77",
+        "table": "PaymentOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"payment_order_amounts_e9596f77\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "payment_order_amounts_e9596f77",
+          "public",
+          "\"public\".\"PaymentOrder\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"payment_order_amounts_e9596f77\" on \"PaymentOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"payment_order_amounts_e9596f77\"",
+        "sql": "ALTER TABLE \"public\".\"PaymentOrder\" ADD CONSTRAINT \"payment_order_amounts_e9596f77\" CHECK (\"amountPaise\" > 0 AND \"purchasedCoins\" > 0 AND \"bonusCoins\" >= 0 AND \"refundedPaise\" >= 0 AND \"refundedPaise\" <= \"amountPaise\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"payment_order_amounts_e9596f77\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "payment_order_amounts_e9596f77",
+          "public",
+          "\"public\".\"PaymentOrder\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Refund.refund_amounts_a2db8067",
+    "label": "Add check constraint \"refund_amounts_a2db8067\" on \"Refund\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "refund_amounts_a2db8067",
+        "table": "Refund"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"refund_amounts_a2db8067\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "refund_amounts_a2db8067",
+          "public",
+          "\"public\".\"Refund\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"refund_amounts_a2db8067\" on \"Refund\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"refund_amounts_a2db8067\"",
+        "sql": "ALTER TABLE \"public\".\"Refund\" ADD CONSTRAINT \"refund_amounts_a2db8067\" CHECK (\"amountPaise\" > 0 AND \"purchasedCoinsReversed\" >= 0 AND \"bonusCoinsReversed\" >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"refund_amounts_a2db8067\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "refund_amounts_a2db8067",
+          "public",
+          "\"public\".\"Refund\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CoinHold.CoinHold_status_expiresAt_idx_c206f415",
+    "label": "Create index \"CoinHold_status_expiresAt_idx_c206f415\" on \"CoinHold\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CoinHold_status_expiresAt_idx_c206f415",
+        "table": "CoinHold"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CoinHold_status_expiresAt_idx_c206f415\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CoinHold_status_expiresAt_idx_c206f415\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CoinHold_status_expiresAt_idx_c206f415\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CoinHold_status_expiresAt_idx_c206f415\"",
+        "sql": "CREATE INDEX \"CoinHold_status_expiresAt_idx_c206f415\" ON \"public\".\"CoinHold\" (\"status\", \"expiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CoinHold_status_expiresAt_idx_c206f415\" exists on \"CoinHold\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CoinHold_status_expiresAt_idx_c206f415\"",
+          "i",
+          "I",
+          "\"public\".\"CoinHold\"",
+          "btree",
+          "[\"status\",\"expiresAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CoinHold.CoinHold_walletId_idx_2e003173",
+    "label": "Create index \"CoinHold_walletId_idx_2e003173\" on \"CoinHold\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CoinHold_walletId_idx_2e003173",
+        "table": "CoinHold"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CoinHold_walletId_idx_2e003173\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CoinHold_walletId_idx_2e003173\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CoinHold_walletId_idx_2e003173\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CoinHold_walletId_idx_2e003173\"",
+        "sql": "CREATE INDEX \"CoinHold_walletId_idx_2e003173\" ON \"public\".\"CoinHold\" (\"walletId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CoinHold_walletId_idx_2e003173\" exists on \"CoinHold\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CoinHold_walletId_idx_2e003173\"",
+          "i",
+          "I",
+          "\"public\".\"CoinHold\"",
+          "btree",
+          "[\"walletId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CoinHold.CoinHold_walletId_status_idx_656253f4",
+    "label": "Create index \"CoinHold_walletId_status_idx_656253f4\" on \"CoinHold\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CoinHold_walletId_status_idx_656253f4",
+        "table": "CoinHold"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CoinHold_walletId_status_idx_656253f4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CoinHold_walletId_status_idx_656253f4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CoinHold_walletId_status_idx_656253f4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CoinHold_walletId_status_idx_656253f4\"",
+        "sql": "CREATE INDEX \"CoinHold_walletId_status_idx_656253f4\" ON \"public\".\"CoinHold\" (\"walletId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CoinHold_walletId_status_idx_656253f4\" exists on \"CoinHold\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CoinHold_walletId_status_idx_656253f4\"",
+          "i",
+          "I",
+          "\"public\".\"CoinHold\"",
+          "btree",
+          "[\"walletId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CoinLedgerEntry.CoinLedgerEntry_operationKey_idx_cc13cd46",
+    "label": "Create index \"CoinLedgerEntry_operationKey_idx_cc13cd46\" on \"CoinLedgerEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CoinLedgerEntry_operationKey_idx_cc13cd46",
+        "table": "CoinLedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CoinLedgerEntry_operationKey_idx_cc13cd46\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CoinLedgerEntry_operationKey_idx_cc13cd46\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CoinLedgerEntry_operationKey_idx_cc13cd46\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CoinLedgerEntry_operationKey_idx_cc13cd46\"",
+        "sql": "CREATE INDEX \"CoinLedgerEntry_operationKey_idx_cc13cd46\" ON \"public\".\"CoinLedgerEntry\" (\"operationKey\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CoinLedgerEntry_operationKey_idx_cc13cd46\" exists on \"CoinLedgerEntry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CoinLedgerEntry_operationKey_idx_cc13cd46\"",
+          "i",
+          "I",
+          "\"public\".\"CoinLedgerEntry\"",
+          "btree",
+          "[\"operationKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CoinLot.CoinLot_walletId_createdAt_idx_5931d2fb",
+    "label": "Create index \"CoinLot_walletId_createdAt_idx_5931d2fb\" on \"CoinLot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CoinLot_walletId_createdAt_idx_5931d2fb",
+        "table": "CoinLot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CoinLot_walletId_createdAt_idx_5931d2fb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CoinLot_walletId_createdAt_idx_5931d2fb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CoinLot_walletId_createdAt_idx_5931d2fb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CoinLot_walletId_createdAt_idx_5931d2fb\"",
+        "sql": "CREATE INDEX \"CoinLot_walletId_createdAt_idx_5931d2fb\" ON \"public\".\"CoinLot\" (\"walletId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CoinLot_walletId_createdAt_idx_5931d2fb\" exists on \"CoinLot\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CoinLot_walletId_createdAt_idx_5931d2fb\"",
+          "i",
+          "I",
+          "\"public\".\"CoinLot\"",
+          "btree",
+          "[\"walletId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PaymentWebhookEvent.PaymentWebhookEvent_paymentOrderId_idx_8a364cd5",
+    "label": "Create index \"PaymentWebhookEvent_paymentOrderId_idx_8a364cd5\" on \"PaymentWebhookEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PaymentWebhookEvent_paymentOrderId_idx_8a364cd5",
+        "table": "PaymentWebhookEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PaymentWebhookEvent_paymentOrderId_idx_8a364cd5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PaymentWebhookEvent_paymentOrderId_idx_8a364cd5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PaymentWebhookEvent_paymentOrderId_idx_8a364cd5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PaymentWebhookEvent_paymentOrderId_idx_8a364cd5\"",
+        "sql": "CREATE INDEX \"PaymentWebhookEvent_paymentOrderId_idx_8a364cd5\" ON \"public\".\"PaymentWebhookEvent\" (\"paymentOrderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PaymentWebhookEvent_paymentOrderId_idx_8a364cd5\" exists on \"PaymentWebhookEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PaymentWebhookEvent_paymentOrderId_idx_8a364cd5\"",
+          "i",
+          "I",
+          "\"public\".\"PaymentWebhookEvent\"",
+          "btree",
+          "[\"paymentOrderId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Refund.Refund_status_createdAt_idx_58610442",
+    "label": "Create index \"Refund_status_createdAt_idx_58610442\" on \"Refund\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Refund_status_createdAt_idx_58610442",
+        "table": "Refund"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Refund_status_createdAt_idx_58610442\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Refund_status_createdAt_idx_58610442\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Refund_status_createdAt_idx_58610442\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Refund_status_createdAt_idx_58610442\"",
+        "sql": "CREATE INDEX \"Refund_status_createdAt_idx_58610442\" ON \"public\".\"Refund\" (\"status\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Refund_status_createdAt_idx_58610442\" exists on \"Refund\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Refund_status_createdAt_idx_58610442\"",
+          "i",
+          "I",
+          "\"public\".\"Refund\"",
+          "btree",
+          "[\"status\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CoinHold.CoinHold_walletId_fkey",
+    "label": "Add foreign key \"CoinHold_walletId_fkey\" on \"CoinHold\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CoinHold_walletId_fkey",
+        "table": "CoinHold"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CoinHold_walletId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CoinHold_walletId_fkey",
+          "public",
+          "\"public\".\"CoinHold\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CoinHold_walletId_fkey\" on \"CoinHold\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CoinHold_walletId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CoinHold\"\nADD CONSTRAINT \"CoinHold_walletId_fkey\"\nFOREIGN KEY (\"walletId\")\nREFERENCES \"public\".\"CoinWallet\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CoinHold_walletId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CoinHold_walletId_fkey",
+          "public",
+          "\"public\".\"CoinHold\"",
+          "f",
+          "[\"walletId\"]",
+          "\"public\".\"CoinWallet\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "function.public.ledger_append_only",
+    "label": "Create function \"ledger_append_only\" and append-only triggers on the ledger tables",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "function",
+        "name": "ledger_append_only"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create function \"ledger_append_only\"",
+        "sql": "CREATE OR REPLACE FUNCTION \"public\".\"ledger_append_only\"() RETURNS trigger LANGUAGE plpgsql AS $fn$\nBEGIN\n  RAISE EXCEPTION '% rows are append-only; record a compensating entry instead', TG_TABLE_NAME USING ERRCODE = 'P0001';\nEND;\n$fn$"
+      },
+      {
+        "description": "refuse UPDATE and DELETE on \"CoinLedgerEntry\"",
+        "sql": "CREATE TRIGGER \"CoinLedgerEntry_append_only\" BEFORE UPDATE OR DELETE ON \"public\".\"CoinLedgerEntry\" FOR EACH ROW EXECUTE FUNCTION \"public\".\"ledger_append_only\"()"
+      },
+      {
+        "description": "refuse TRUNCATE on \"CoinLedgerEntry\"",
+        "sql": "CREATE TRIGGER \"CoinLedgerEntry_no_truncate\" BEFORE TRUNCATE ON \"public\".\"CoinLedgerEntry\" FOR EACH STATEMENT EXECUTE FUNCTION \"public\".\"ledger_append_only\"()"
+      },
+      {
+        "description": "refuse UPDATE and DELETE on \"JournalTransaction\"",
+        "sql": "CREATE TRIGGER \"JournalTransaction_append_only\" BEFORE UPDATE OR DELETE ON \"public\".\"JournalTransaction\" FOR EACH ROW EXECUTE FUNCTION \"public\".\"ledger_append_only\"()"
+      },
+      {
+        "description": "refuse TRUNCATE on \"JournalTransaction\"",
+        "sql": "CREATE TRIGGER \"JournalTransaction_no_truncate\" BEFORE TRUNCATE ON \"public\".\"JournalTransaction\" FOR EACH STATEMENT EXECUTE FUNCTION \"public\".\"ledger_append_only\"()"
+      },
+      {
+        "description": "refuse UPDATE and DELETE on \"LedgerEntry\"",
+        "sql": "CREATE TRIGGER \"LedgerEntry_append_only\" BEFORE UPDATE OR DELETE ON \"public\".\"LedgerEntry\" FOR EACH ROW EXECUTE FUNCTION \"public\".\"ledger_append_only\"()"
+      },
+      {
+        "description": "refuse TRUNCATE on \"LedgerEntry\"",
+        "sql": "CREATE TRIGGER \"LedgerEntry_no_truncate\" BEFORE TRUNCATE ON \"public\".\"LedgerEntry\" FOR EACH STATEMENT EXECUTE FUNCTION \"public\".\"ledger_append_only\"()"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify the append-only triggers exist",
+        "sql": "SELECT count(*) = 6 AS \"result\" FROM \"pg_trigger\" WHERE \"tgname\" IN ('CoinLedgerEntry_append_only', 'CoinLedgerEntry_no_truncate', 'JournalTransaction_append_only', 'JournalTransaction_no_truncate', 'LedgerEntry_append_only', 'LedgerEntry_no_truncate')"
+      }
+    ]
+  },
+  {
+    "id": "function.public.journal_must_balance",
+    "label": "Create function \"journal_must_balance\" and deferred balance triggers",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "function",
+        "name": "journal_must_balance"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create function \"journal_must_balance\"",
+        "sql": "CREATE OR REPLACE FUNCTION \"public\".\"journal_must_balance\"() RETURNS trigger LANGUAGE plpgsql AS $fn$\nDECLARE\n  jid text;\n  lines integer;\n  debits numeric;\n  credits numeric;\nBEGIN\n  IF TG_TABLE_NAME = 'LedgerEntry' THEN jid := NEW.\"journalId\"; ELSE jid := NEW.\"id\"; END IF;\n  SELECT count(*), coalesce(sum(\"debitPaise\"), 0), coalesce(sum(\"creditPaise\"), 0)\n    INTO lines, debits, credits FROM \"public\".\"LedgerEntry\" WHERE \"journalId\" = jid;\n  IF lines < 2 OR debits <> credits THEN\n    RAISE EXCEPTION 'journal % does not balance (lines %, debits %, credits %)', jid, lines, debits, credits USING ERRCODE = 'P0001';\n  END IF;\n  RETURN NULL;\nEND;\n$fn$"
+      },
+      {
+        "description": "check each new journal balances at commit",
+        "sql": "CREATE CONSTRAINT TRIGGER \"JournalTransaction_balanced\" AFTER INSERT ON \"public\".\"JournalTransaction\" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION \"public\".\"journal_must_balance\"()"
+      },
+      {
+        "description": "check the journal of each new ledger line balances at commit",
+        "sql": "CREATE CONSTRAINT TRIGGER \"LedgerEntry_balanced\" AFTER INSERT ON \"public\".\"LedgerEntry\" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION \"public\".\"journal_must_balance\"()"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify the balance triggers exist",
+        "sql": "SELECT count(*) = 2 AS \"result\" FROM \"pg_trigger\" WHERE \"tgname\" IN ('JournalTransaction_balanced', 'LedgerEntry_balanced')"
+      }
+    ]
+  }
+]

@@ -1,0 +1,974 @@
+[
+  {
+    "id": "dropCheckConstraint.HostProfile.HostProfile_verificationStatus_check_f1e8d91a",
+    "label": "Drop check constraint \"HostProfile_verificationStatus_check_f1e8d91a\" on \"HostProfile\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "HostProfile_verificationStatus_check_f1e8d91a",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostProfile_verificationStatus_check_f1e8d91a\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostProfile_verificationStatus_check_f1e8d91a",
+          "public",
+          "\"public\".\"HostProfile\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"HostProfile_verificationStatus_check_f1e8d91a\" on \"HostProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"HostProfile_verificationStatus_check_f1e8d91a\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfile\" DROP CONSTRAINT \"HostProfile_verificationStatus_check_f1e8d91a\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"HostProfile_verificationStatus_check_f1e8d91a\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostProfile_verificationStatus_check_f1e8d91a",
+          "public",
+          "\"public\".\"HostProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostProfile_verificationStatus_check_f1e8d91a\" on \"HostProfile\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.HostVerificationDocument.HostVerificationDocument_status_check_8b5f5ac0",
+    "label": "Drop check constraint \"HostVerificationDocument_status_check_8b5f5ac0\" on \"HostVerificationDocument\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "HostVerificationDocument_status_check_8b5f5ac0",
+        "table": "HostVerificationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostVerificationDocument_status_check_8b5f5ac0\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostVerificationDocument_status_check_8b5f5ac0",
+          "public",
+          "\"public\".\"HostVerificationDocument\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"HostVerificationDocument_status_check_8b5f5ac0\" on \"HostVerificationDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"HostVerificationDocument_status_check_8b5f5ac0\"",
+        "sql": "ALTER TABLE \"public\".\"HostVerificationDocument\" DROP CONSTRAINT \"HostVerificationDocument_status_check_8b5f5ac0\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"HostVerificationDocument_status_check_8b5f5ac0\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostVerificationDocument_status_check_8b5f5ac0",
+          "public",
+          "\"public\".\"HostVerificationDocument\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostVerificationDocument_status_check_8b5f5ac0\" on \"HostVerificationDocument\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.HostKycApplication",
+    "label": "Create table \"HostKycApplication\"",
+    "summary": "Creates table \"HostKycApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "HostKycApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HostKycApplication\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostKycApplication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"HostKycApplication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"HostKycApplication\"",
+        "sql": "CREATE TABLE \"public\".\"HostKycApplication\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"decisionReason\" text,\n  \"hostId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"requestedDocumentTypes\" text[] DEFAULT '{}' NOT NULL,\n  \"reviewedAt\" timestamptz(3),\n  \"reviewedBy\" text,\n  \"status\" text DEFAULT 'NOT_SUBMITTED' NOT NULL,\n  \"submissionCount\" int4 DEFAULT 0 NOT NULL,\n  \"submittedAt\" timestamptz(3),\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"HostKycApplication_requestedDocumentTypes_elem_not_nul_abcc360e\" CHECK (array_position(\"requestedDocumentTypes\", NULL) IS NULL),\n  CONSTRAINT \"HostKycApplication_status_check_a9eb1371\" CHECK (\"status\" IN ('NOT_SUBMITTED', 'PENDING', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'RESUBMISSION_REQUIRED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HostKycApplication\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"HostKycApplication\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostKycApplication\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.HostKycAuditEvent",
+    "label": "Create table \"HostKycAuditEvent\"",
+    "summary": "Creates table \"HostKycAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "HostKycAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HostKycAuditEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostKycAuditEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"HostKycAuditEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"HostKycAuditEvent\"",
+        "sql": "CREATE TABLE \"public\".\"HostKycAuditEvent\" (\n  \"action\" text NOT NULL,\n  \"actorRole\" text NOT NULL,\n  \"actorUserId\" text NOT NULL,\n  \"applicationId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"documentId\" text,\n  \"id\" text NOT NULL,\n  \"metadata\" json,\n  \"reason\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"HostKycAuditEvent_action_check_f5f600ab\" CHECK (\"action\" IN ('UPLOAD_URL_ISSUED', 'DOCUMENT_ADDED', 'DOCUMENT_REPLACED', 'DOCUMENT_DELETED', 'SUBMITTED', 'RESUBMITTED', 'DOCUMENTS_ACCESSED', 'APPROVED', 'REJECTED', 'RESUBMISSION_REQUESTED')),\n  CONSTRAINT \"HostKycAuditEvent_actorRole_check_9f68c284\" CHECK (\"actorRole\" IN ('HOST', 'ADMIN'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HostKycAuditEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"HostKycAuditEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostKycAuditEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostVerificationDocument.mimeType",
+    "label": "Add column \"mimeType\" to \"HostVerificationDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "mimeType",
+        "table": "HostVerificationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"mimeType\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostVerificationDocument",
+          "mimeType"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"mimeType\" on \"HostVerificationDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"mimeType\"",
+        "sql": "ALTER TABLE \"public\".\"HostVerificationDocument\" ADD COLUMN \"mimeType\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"mimeType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostVerificationDocument",
+          "mimeType"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"mimeType\" on \"HostVerificationDocument\""
+        }
+      },
+      {
+        "description": "verify column \"mimeType\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostVerificationDocument",
+          "mimeType",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostVerificationDocument.sizeBytes",
+    "label": "Add column \"sizeBytes\" to \"HostVerificationDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sizeBytes",
+        "table": "HostVerificationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sizeBytes\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostVerificationDocument",
+          "sizeBytes"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sizeBytes\" on \"HostVerificationDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sizeBytes\"",
+        "sql": "ALTER TABLE \"public\".\"HostVerificationDocument\" ADD COLUMN \"sizeBytes\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sizeBytes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostVerificationDocument",
+          "sizeBytes"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sizeBytes\" on \"HostVerificationDocument\""
+        }
+      },
+      {
+        "description": "verify column \"sizeBytes\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostVerificationDocument",
+          "sizeBytes",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostVerificationDocument.submittedAt",
+    "label": "Add column \"submittedAt\" to \"HostVerificationDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "submittedAt",
+        "table": "HostVerificationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"submittedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostVerificationDocument",
+          "submittedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"submittedAt\" on \"HostVerificationDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"submittedAt\"",
+        "sql": "ALTER TABLE \"public\".\"HostVerificationDocument\" ADD COLUMN \"submittedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"submittedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostVerificationDocument",
+          "submittedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"submittedAt\" on \"HostVerificationDocument\""
+        }
+      },
+      {
+        "description": "verify column \"submittedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostVerificationDocument",
+          "submittedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostVerificationDocument.supersededAt",
+    "label": "Add column \"supersededAt\" to \"HostVerificationDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "supersededAt",
+        "table": "HostVerificationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"supersededAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostVerificationDocument",
+          "supersededAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"supersededAt\" on \"HostVerificationDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"supersededAt\"",
+        "sql": "ALTER TABLE \"public\".\"HostVerificationDocument\" ADD COLUMN \"supersededAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"supersededAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostVerificationDocument",
+          "supersededAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"supersededAt\" on \"HostVerificationDocument\""
+        }
+      },
+      {
+        "description": "verify column \"supersededAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostVerificationDocument",
+          "supersededAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.HostKycApplication.HostKycApplication_hostId_key",
+    "label": "Add unique constraint on \"HostKycApplication\" (hostId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "HostKycApplication_hostId_key",
+        "table": "HostKycApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostKycApplication_hostId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostKycApplication_hostId_key",
+          "public",
+          "\"public\".\"HostKycApplication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostKycApplication_hostId_key\" on \"HostKycApplication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"HostKycApplication_hostId_key\"",
+        "sql": "ALTER TABLE \"public\".\"HostKycApplication\" ADD CONSTRAINT \"HostKycApplication_hostId_key\" UNIQUE (\"hostId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"HostKycApplication_hostId_key\" exists on (hostId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "HostKycApplication_hostId_key",
+          "public",
+          "\"public\".\"HostKycApplication\"",
+          "u",
+          "[\"hostId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.HostProfile.HostProfile_verificationStatus_check_f796bc96",
+    "label": "Add check constraint \"HostProfile_verificationStatus_check_f796bc96\" on \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "HostProfile_verificationStatus_check_f796bc96",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostProfile_verificationStatus_check_f796bc96\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostProfile_verificationStatus_check_f796bc96",
+          "public",
+          "\"public\".\"HostProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostProfile_verificationStatus_check_f796bc96\" on \"HostProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"HostProfile_verificationStatus_check_f796bc96\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfile\" ADD CONSTRAINT \"HostProfile_verificationStatus_check_f796bc96\" CHECK (\"verificationStatus\" IN ('NOT_SUBMITTED', 'PENDING', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'RESUBMISSION_REQUIRED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"HostProfile_verificationStatus_check_f796bc96\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "HostProfile_verificationStatus_check_f796bc96",
+          "public",
+          "\"public\".\"HostProfile\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.HostVerificationDocument.HostVerificationDocument_status_check_a9eb1371",
+    "label": "Add check constraint \"HostVerificationDocument_status_check_a9eb1371\" on \"HostVerificationDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "HostVerificationDocument_status_check_a9eb1371",
+        "table": "HostVerificationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostVerificationDocument_status_check_a9eb1371\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostVerificationDocument_status_check_a9eb1371",
+          "public",
+          "\"public\".\"HostVerificationDocument\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostVerificationDocument_status_check_a9eb1371\" on \"HostVerificationDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"HostVerificationDocument_status_check_a9eb1371\"",
+        "sql": "ALTER TABLE \"public\".\"HostVerificationDocument\" ADD CONSTRAINT \"HostVerificationDocument_status_check_a9eb1371\" CHECK (\"status\" IN ('NOT_SUBMITTED', 'PENDING', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'RESUBMISSION_REQUIRED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"HostVerificationDocument_status_check_a9eb1371\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "HostVerificationDocument_status_check_a9eb1371",
+          "public",
+          "\"public\".\"HostVerificationDocument\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.HostVerificationDocument.HostVerificationDocument_storageKey_key",
+    "label": "Add unique constraint on \"HostVerificationDocument\" (storageKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "HostVerificationDocument_storageKey_key",
+        "table": "HostVerificationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostVerificationDocument_storageKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostVerificationDocument_storageKey_key",
+          "public",
+          "\"public\".\"HostVerificationDocument\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostVerificationDocument_storageKey_key\" on \"HostVerificationDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"HostVerificationDocument_storageKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"HostVerificationDocument\" ADD CONSTRAINT \"HostVerificationDocument_storageKey_key\" UNIQUE (\"storageKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"HostVerificationDocument_storageKey_key\" exists on (storageKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "HostVerificationDocument_storageKey_key",
+          "public",
+          "\"public\".\"HostVerificationDocument\"",
+          "u",
+          "[\"storageKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostKycApplication.HostKycApplication_status_submittedAt_idx_0938dd64",
+    "label": "Create index \"HostKycApplication_status_submittedAt_idx_0938dd64\" on \"HostKycApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostKycApplication_status_submittedAt_idx_0938dd64",
+        "table": "HostKycApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostKycApplication_status_submittedAt_idx_0938dd64\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostKycApplication_status_submittedAt_idx_0938dd64\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostKycApplication_status_submittedAt_idx_0938dd64\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostKycApplication_status_submittedAt_idx_0938dd64\"",
+        "sql": "CREATE INDEX \"HostKycApplication_status_submittedAt_idx_0938dd64\" ON \"public\".\"HostKycApplication\" (\"status\", \"submittedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostKycApplication_status_submittedAt_idx_0938dd64\" exists on \"HostKycApplication\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostKycApplication_status_submittedAt_idx_0938dd64\"",
+          "i",
+          "I",
+          "\"public\".\"HostKycApplication\"",
+          "btree",
+          "[\"status\",\"submittedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostKycAuditEvent.HostKycAuditEvent_actorUserId_action_createdAt_idx_19cdb1a1",
+    "label": "Create index \"HostKycAuditEvent_actorUserId_action_createdAt_idx_19cdb1a1\" on \"HostKycAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostKycAuditEvent_actorUserId_action_createdAt_idx_19cdb1a1",
+        "table": "HostKycAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostKycAuditEvent_actorUserId_action_createdAt_idx_19cdb1a1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostKycAuditEvent_actorUserId_action_createdAt_idx_19cdb1a1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostKycAuditEvent_actorUserId_action_createdAt_idx_19cdb1a1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostKycAuditEvent_actorUserId_action_createdAt_idx_19cdb1a1\"",
+        "sql": "CREATE INDEX \"HostKycAuditEvent_actorUserId_action_createdAt_idx_19cdb1a1\" ON \"public\".\"HostKycAuditEvent\" (\"actorUserId\", \"action\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostKycAuditEvent_actorUserId_action_createdAt_idx_19cdb1a1\" exists on \"HostKycAuditEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostKycAuditEvent_actorUserId_action_createdAt_idx_19cdb1a1\"",
+          "i",
+          "I",
+          "\"public\".\"HostKycAuditEvent\"",
+          "btree",
+          "[\"actorUserId\",\"action\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostKycAuditEvent.HostKycAuditEvent_applicationId_createdAt_idx_9384a092",
+    "label": "Create index \"HostKycAuditEvent_applicationId_createdAt_idx_9384a092\" on \"HostKycAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostKycAuditEvent_applicationId_createdAt_idx_9384a092",
+        "table": "HostKycAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostKycAuditEvent_applicationId_createdAt_idx_9384a092\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostKycAuditEvent_applicationId_createdAt_idx_9384a092\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostKycAuditEvent_applicationId_createdAt_idx_9384a092\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostKycAuditEvent_applicationId_createdAt_idx_9384a092\"",
+        "sql": "CREATE INDEX \"HostKycAuditEvent_applicationId_createdAt_idx_9384a092\" ON \"public\".\"HostKycAuditEvent\" (\"applicationId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostKycAuditEvent_applicationId_createdAt_idx_9384a092\" exists on \"HostKycAuditEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostKycAuditEvent_applicationId_createdAt_idx_9384a092\"",
+          "i",
+          "I",
+          "\"public\".\"HostKycAuditEvent\"",
+          "btree",
+          "[\"applicationId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostKycAuditEvent.HostKycAuditEvent_applicationId_idx_8158f91a",
+    "label": "Create index \"HostKycAuditEvent_applicationId_idx_8158f91a\" on \"HostKycAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostKycAuditEvent_applicationId_idx_8158f91a",
+        "table": "HostKycAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostKycAuditEvent_applicationId_idx_8158f91a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostKycAuditEvent_applicationId_idx_8158f91a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostKycAuditEvent_applicationId_idx_8158f91a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostKycAuditEvent_applicationId_idx_8158f91a\"",
+        "sql": "CREATE INDEX \"HostKycAuditEvent_applicationId_idx_8158f91a\" ON \"public\".\"HostKycAuditEvent\" (\"applicationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostKycAuditEvent_applicationId_idx_8158f91a\" exists on \"HostKycAuditEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostKycAuditEvent_applicationId_idx_8158f91a\"",
+          "i",
+          "I",
+          "\"public\".\"HostKycAuditEvent\"",
+          "btree",
+          "[\"applicationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostVerificationDocument.HostVerificationDocument_hostId_supersededAt_idx_28576ad5",
+    "label": "Create index \"HostVerificationDocument_hostId_supersededAt_idx_28576ad5\" on \"HostVerificationDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostVerificationDocument_hostId_supersededAt_idx_28576ad5",
+        "table": "HostVerificationDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostVerificationDocument_hostId_supersededAt_idx_28576ad5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostVerificationDocument_hostId_supersededAt_idx_28576ad5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostVerificationDocument_hostId_supersededAt_idx_28576ad5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostVerificationDocument_hostId_supersededAt_idx_28576ad5\"",
+        "sql": "CREATE INDEX \"HostVerificationDocument_hostId_supersededAt_idx_28576ad5\" ON \"public\".\"HostVerificationDocument\" (\"hostId\", \"supersededAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostVerificationDocument_hostId_supersededAt_idx_28576ad5\" exists on \"HostVerificationDocument\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostVerificationDocument_hostId_supersededAt_idx_28576ad5\"",
+          "i",
+          "I",
+          "\"public\".\"HostVerificationDocument\"",
+          "btree",
+          "[\"hostId\",\"supersededAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HostKycApplication.HostKycApplication_hostId_fkey",
+    "label": "Add foreign key \"HostKycApplication_hostId_fkey\" on \"HostKycApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HostKycApplication_hostId_fkey",
+        "table": "HostKycApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"HostKycApplication_hostId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostKycApplication_hostId_fkey",
+          "public",
+          "\"public\".\"HostKycApplication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"HostKycApplication_hostId_fkey\" on \"HostKycApplication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"HostKycApplication_hostId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HostKycApplication\"\nADD CONSTRAINT \"HostKycApplication_hostId_fkey\"\nFOREIGN KEY (\"hostId\")\nREFERENCES \"public\".\"HostProfile\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"HostKycApplication_hostId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "HostKycApplication_hostId_fkey",
+          "public",
+          "\"public\".\"HostKycApplication\"",
+          "f",
+          "[\"hostId\"]",
+          "\"public\".\"HostProfile\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HostKycAuditEvent.HostKycAuditEvent_applicationId_fkey",
+    "label": "Add foreign key \"HostKycAuditEvent_applicationId_fkey\" on \"HostKycAuditEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HostKycAuditEvent_applicationId_fkey",
+        "table": "HostKycAuditEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"HostKycAuditEvent_applicationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostKycAuditEvent_applicationId_fkey",
+          "public",
+          "\"public\".\"HostKycAuditEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"HostKycAuditEvent_applicationId_fkey\" on \"HostKycAuditEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"HostKycAuditEvent_applicationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HostKycAuditEvent\"\nADD CONSTRAINT \"HostKycAuditEvent_applicationId_fkey\"\nFOREIGN KEY (\"applicationId\")\nREFERENCES \"public\".\"HostKycApplication\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"HostKycAuditEvent_applicationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "HostKycAuditEvent_applicationId_fkey",
+          "public",
+          "\"public\".\"HostKycAuditEvent\"",
+          "f",
+          "[\"applicationId\"]",
+          "\"public\".\"HostKycApplication\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
