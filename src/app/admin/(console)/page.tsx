@@ -32,12 +32,14 @@ const QUEUES: Queue[] = [
     hint: 'Requested or processing',
     handler: adminPaymentHandlers.listRefunds,
     read: { path: '/api/admin/payments/refunds', query: { status: 'REQUESTED,PROCESSING', pageSize: 1 } },
+    href: '/admin/refunds?status=REQUESTED%2CPROCESSING',
   },
   {
     label: 'Webhook errors',
     hint: 'Payment events that failed processing',
     handler: adminPaymentHandlers.listEvents,
     read: { path: '/api/admin/payments/webhook-events', query: { errorsOnly: 'true', pageSize: 1 } },
+    href: '/admin/payments/events?errorsOnly=true',
   },
 ];
 

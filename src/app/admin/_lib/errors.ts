@@ -1,4 +1,5 @@
 import type { AdminApiError } from './admin-api';
+import { formatCount, formatPaise } from './format';
 
 /**
  * Turns an API error into copy for the console. The server's own message is kept where it explains
@@ -15,6 +16,8 @@ export function presentAdminError(error: AdminApiError): ErrorPresentation {
   if (code === 'NETWORK_ERROR') return { title: 'Connection problem', message: error.message, retryable: true };
   if (code === 'RATE_LIMITED') return { title: 'Too many requests', message: 'Wait a moment, then try again.', retryable: true };
   if (code === 'VALIDATION_FAILED') return { title: 'Check the details', message: validationSummary(error) ?? error.message, retryable: false };
+  if (code === 'PAYMENTS_DISABLED') return { title: 'Payments are not available', message: error.message, retryable: false };
+  if (code === 'REFUND_NOT_ALLOWED') return { title: 'Refund not allowed', message: withRefundable(error), retryable: false };
   if (code.endsWith('_CONFLICT')) {
     return { title: 'This record changed', message: `${error.message} Reload to see the latest version before deciding again.`, retryable: false };
   }
@@ -33,4 +36,12 @@ function validationSummary(error: AdminApiError): string | null {
     if (Array.isArray(list) && typeof list[0] === 'string') messages.push(`${field}: ${list[0]}`);
   }
   return messages.length > 0 ? messages.slice(0, 3).join(' · ') : null;
+}
+
+/** The server's refund refusal, plus the maximum it reports as refundable now (never computed here). */
+function withRefundable(error: AdminApiError): string {
+  const details = error.details as { maxRefundablePaise?: unknown; unspentCoins?: unknown } | undefined;
+  if (typeof details?.maxRefundablePaise !== 'number') return error.message;
+  const coins = typeof details.unspentCoins === 'number' ? ` (${formatCount(details.unspentCoins)} unspent paid coins)` : '';
+  return `${error.message} Refundable now: ${formatPaise(details.maxRefundablePaise)}${coins}.`;
 }

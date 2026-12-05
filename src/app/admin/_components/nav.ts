@@ -16,7 +16,7 @@ export type NavItem = {
 export type NavGroup = { label: string | null; items: NavItem[] };
 
 /** The last delivered phase. Raise it as modules ship. */
-export const DELIVERED_PHASE = 3;
+export const DELIVERED_PHASE = 4;
 
 export const NAV_GROUPS: NavGroup[] = [
   { label: null, items: [{ href: '/admin', label: 'Overview', icon: 'overview', phase: 1 }] },
@@ -38,7 +38,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/admin/refunds', label: 'Refunds', icon: 'refunds', phase: 4 },
       { href: '/admin/wallets', label: 'Wallets', icon: 'wallets', phase: 4 },
       { href: '/admin/earnings', label: 'Earnings', icon: 'earnings', phase: 5 },
-      { href: '/admin/reconciliation', label: 'Reconciliation', icon: 'reconciliation', phase: 5 },
+      { href: '/admin/reconciliation', label: 'Reconciliation', icon: 'reconciliation', phase: 4 },
     ],
   },
   { label: 'System', items: [{ href: '/admin/audit', label: 'Audit log', icon: 'audit', phase: 6 }] },
