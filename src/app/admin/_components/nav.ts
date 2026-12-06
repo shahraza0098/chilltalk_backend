@@ -16,11 +16,11 @@ export type NavItem = {
 export type NavGroup = { label: string | null; items: NavItem[] };
 
 /** The last delivered phase. Raise it as modules ship. */
-export const DELIVERED_PHASE = 4;
+export const DELIVERED_PHASE = 6;
 
 export const NAV_GROUPS: NavGroup[] = [
   { label: null, items: [{ href: '/admin', label: 'Overview', icon: 'overview', phase: 1 }] },
-  { label: 'People', items: [{ href: '/admin/users', label: 'Users', icon: 'users', phase: 6 }] },
+  { label: 'People', items: [{ href: '/admin/users', label: 'Users', icon: 'users', phase: 5 }] },
   {
     label: 'Hosts',
     items: [
@@ -37,11 +37,11 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/admin/payments', label: 'Payments', icon: 'payments', phase: 4 },
       { href: '/admin/refunds', label: 'Refunds', icon: 'refunds', phase: 4 },
       { href: '/admin/wallets', label: 'Wallets', icon: 'wallets', phase: 4 },
-      { href: '/admin/earnings', label: 'Earnings', icon: 'earnings', phase: 5 },
+      { href: '/admin/earnings', label: 'Earnings', icon: 'earnings', phase: 6 },
       { href: '/admin/reconciliation', label: 'Reconciliation', icon: 'reconciliation', phase: 4 },
     ],
   },
-  { label: 'System', items: [{ href: '/admin/audit', label: 'Audit log', icon: 'audit', phase: 6 }] },
+  { label: 'System', items: [{ href: '/admin/audit', label: 'Audit log', icon: 'audit', phase: 5 }] },
 ];
 
 export function isNavItemAvailable(item: NavItem): boolean {

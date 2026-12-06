@@ -37,6 +37,7 @@ logged and returned as a generic 500 (`src/lib/api/response.ts`).
 | kyc | `src/server/kyc` | KYC documents, scanning, KYC review |
 | host-review | `src/server/host-review` | Admin review of applications and profile changes |
 | admin | `src/server/admin` | `requireAdmin`, provisioning, `AdminAuditLog`, admin CSRF origin guard, console access and paths |
+| admin directory | `src/server/admin-directory` | Read-only admin views of users (masked contact details, host/KYC/monetization summary, calls) and of the audit trails (allow-listed values) |
 | admin console (web UI) | `src/app/admin` | Browser client of the admin API: reads call `/api/admin/*` GET handlers in-process, writes call the routes. No business logic of its own. See [`admin-access.md`](admin-access.md#admin-console-admin) |
 | **discovery** | `src/server/discovery` | Public host visibility rule, search, public profile, admin removal from discovery |
 | **presence** | `src/server/presence` | Host call settings, online presence, busy reservations |

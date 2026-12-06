@@ -183,6 +183,95 @@ console.
   The dialog disables its button while the request runs, but two separate submissions create two packages.
 - Package audit history is not shown: no endpoint returns it yet (planned with the audit log page).
 
+### Payments, refunds, wallets and reconciliation (Phase 4)
+
+| Page | Reads (in-process, `requireAdmin`) | Actions (browser → existing route) |
+|---|---|---|
+| `/admin/payments`, `/admin/payments/[orderId]` | `GET /api/admin/payments/orders` (status, exact `userId`, pages), `GET /api/admin/payments/orders/:id` (order, refunds, provider events, journals) | `POST /api/admin/payments/orders/:id/refunds` |
+| `/admin/payments/events` | `GET /api/admin/payments/webhook-events` (errors only, exact order id, pages) | none |
+| `/admin/refunds` | `GET /api/admin/payments/refunds` (status, pages) | none (refunds are requested from the payment) |
+| `/admin/wallets?userId=` | `GET /api/admin/wallets/:userId`, `GET /api/admin/wallets/:userId/transactions` (pages) | `POST /api/admin/wallets/:userId/adjustments` |
+| `/admin/reconciliation` | open orders, refunds in progress and event errors from the list endpoints above | `POST /api/admin/payments/reconcile` |
+
+- **No money arithmetic in the console.** Amounts are formatted, never derived. What is refundable is
+  decided by the server when a refund is requested; its 409 `REFUND_NOT_ALLOWED` states the current
+  maximum, which the console shows. Adjustments show the server's resulting balance, never a computed one.
+- **Server rules in the browser.** `refundRequestSchema` (`src/server/payments/refund-rules.ts`) and
+  `adjustmentSchema` / `MAX_ADJUSTMENT_COINS` (`src/server/wallet/wallet-rules.ts`) were moved verbatim
+  out of `refunds.ts` and `wallet.ts`, which re-export them (tests check they are the same objects).
+- **Idempotency.** Refunds and adjustments carry a new key per opening of the confirmation dialog, so a
+  retried submission returns the first result instead of acting twice.
+- **Typed confirmation.** `REFUND`, `ADJUST`, `RECONCILE`; refunds and adjustments also require a reason.
+- **Personal data.** Customers appear by user ID only; no name, email or phone is read. Provider events
+  are rendered from a whitelist of fields (`safeEventFields`); stored payloads are already normalized
+  (no signatures or raw provider data).
+- **Reconciliation changes records** (credits captured orders, cancels expired ones, resubmits or settles
+  refunds, releases expired holds) and is kept apart from the read-only status on its page. It runs only
+  when an administrator starts it; there is no scheduled run, and past runs (recorded in the audit log)
+  have no read endpoint yet.
+- **Not in the console:** the sandbox event simulator (`POST /api/admin/payments/sandbox/events`), because
+  it fakes provider payments and credits coins.
+- **Backend gaps:** no customer name/email lookup for payments (the approved `GET /api/admin/users/:userId`
+  is not built), no wallet list or search, no single-refund read, no "refundable now" read, no ledger
+  filters, no reconciliation history or dry run.
+
+### Users and audit log (Phase 5)
+
+Three read-only endpoints, added for this phase (`src/server/admin-directory/`). There are no write
+endpoints: accounts and audit entries cannot be changed from the console.
+
+| Endpoint | Purpose | Input |
+|---|---|---|
+| `GET /api/admin/users` | Accounts, newest first | `q` (exact user or Clerk id, exact email or phone, or part of the name), `status` (`ALL` or a list), `role`, `kind` (`host`: has a host profile, `customer`: has none), `sort` (`-createdAt`, `createdAt`, `name`), `page`, `pageSize` (≤ 100) |
+| `GET /api/admin/users/:userId` | One account | |
+| `GET /api/admin/audit-log` | Audit entries, newest first | `category` (`FINANCIAL`, `HOST_REVIEW`, `MONETIZATION`, `CONFIGURATION`, `ACCESS`, or `KYC` for the KYC trail), `action`, `actorId`, `entityType`, `entityId` (the KYC application id for `KYC`), `from` / `to` (whole days in IST), `page`, `pageSize` |
+
+- **Personal data.** Email and phone are masked on the server (`b•••1@gmail.com`, `•••••••••210`);
+  a date of birth is reported only as provided or not. The Clerk id is never returned. Names are
+  shown (they identify the account) and are blurred by screenshot tooling.
+- **User detail** composes existing rules: `isInGoodStanding` for the customer side, the discovery
+  rules (`discoveryGaps`) for the host side, plus host application, KYC and monetization status, a
+  calls summary (totals and the latest ten, as customer and as host) and the read-only wallet and
+  payment endpoints from Phase 4.
+- **Audit values** are returned only from an allow-list per trail; anything else (for example the
+  Clerk id and the provisioning operator's environment stored by `ADMIN_ROLE_CONFIRMED`, or KYC storage
+  paths if ever stored) is counted as withheld, never shown. Actor names are shown for administrators
+  only; hosts and the system are shown by role and id.
+- **Searching by email or phone puts the term in the page URL** (and so in browser history and request
+  logs), like every console filter. Prefer the user id when possible.
+- **Earnings** (originally grouped with these modules) moved to the next phase.
+
+### Earnings (Phase 6)
+
+All pages are read-only and reuse the existing earnings endpoints; no API was added.
+
+| Page | Reads |
+|---|---|
+| `/admin/earnings?range=&from=&to=` | `GET /api/admin/earnings` (totals by status for the period, all-time ledger position) and `GET /api/admin/earnings/hosts` (per-host totals for the period) |
+| `/admin/earnings/hosts/[hostId]` | `GET /api/admin/earnings/hosts/:hostId` (totals by status, earning entries), the per-host totals endpoint for today / 7 / 30 days, `GET /api/admin/monetization/:hostId` (host exists, name, user id) and `GET /api/admin/users/:userId` (recent calls with billing mode and duration) |
+| `/admin/earnings/reconciliation` | `GET /api/admin/earnings/reconcile?limit=500` (per-call checks and the ledger position) |
+
+- **Definitions (all from the server):** customer charges = gross INR value of the coins spent on
+  settled paid calls; host earnings = the hosts' share (net); platform share = gross − net as stored on
+  each earning (nominal commission); ledger commission revenue and bonus-coin subsidy are account
+  balances. The share is priced at the pricing's coin value, while the ledger books what customers
+  actually paid for the coins spent (packages can price coins differently; bonus coins carry no money),
+  so ledger revenue can differ from the share; that gap is expected, not a discrepancy. In the
+  development data it is ₹4.80: 480 coins at ₹1.00 nominal, ₹475.20 actually paid. Coin purchases are
+  not treated as revenue.
+- **Periods** use the backend's own IST day boundaries (`startOfIstDay`); custom ranges are whole IST
+  days. Earnings are dated by settlement.
+- **Payouts are not built.** Every earning stays pending; the console shows "paid out" from the
+  server's PAID status (₹0.00) and offers no payout action.
+- **Gaps in the backend:** total coins spent and total connected duration of paid calls; per-host
+  pending/paid split, search and sorting in the hosts list; billing mode and duration on earning entries
+  (the host page shows them for the latest calls only); per-host period totals other than by scanning
+  the per-host list; an existence check on `GET /api/admin/earnings/hosts/:hostId` (it answers zeros for
+  any well-formed id, so the page checks the host through the monetization endpoint).
+
+## Host application review
+
+
 
 
 Host application approval, KYC verification and monetization are separate processes.

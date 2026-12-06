@@ -53,8 +53,12 @@ export default function ReconciliationPage() {
             </Callout>
             <ReconciliationRun />
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Each run is recorded in the audit log with its counts. Earlier runs cannot be listed here yet: no endpoint returns them. Earnings reconciliation is a
-              separate module.
+              Each run is recorded in the audit log with its counts. Earlier runs cannot be listed here yet: no endpoint returns them. Host earnings are checked
+              separately, read-only, in{' '}
+              <Link href="/admin/earnings/reconciliation" className="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
+                earnings reconciliation
+              </Link>
+              .
             </p>
           </div>
         </Panel>

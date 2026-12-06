@@ -1,3 +1,4 @@
+import type { getEarningsOverview, getHostEarningsForAdmin, listHostEarningTotals, reconcileEarnings } from '@/server/earnings/earnings';
 import type { getOrder, listEvents, listOrders, listRefunds, toAdminOrder } from '@/server/payments/payments-admin';
 import type { ReconciliationReport } from '@/server/payments/reconciliation';
 import type { toAdminRefund } from '@/server/payments/refunds';
@@ -37,3 +38,15 @@ export type AdminLedgerEntry = AdminLedger['items'][number];
 export type AdminAdjustmentResult = Awaited<ReturnType<typeof adjustWallet>>;
 
 export type AdminReconciliationReport = ReconciliationReport;
+
+// ---------------------------------------------------------------------------
+// Earnings (Phase 6)
+// ---------------------------------------------------------------------------
+
+export type AdminEarningsOverview = Awaited<ReturnType<typeof getEarningsOverview>>;
+export type AdminHostEarningTotals = Awaited<ReturnType<typeof listHostEarningTotals>>;
+export type AdminHostEarningTotalsRow = AdminHostEarningTotals['items'][number];
+export type AdminHostEarnings = Awaited<ReturnType<typeof getHostEarningsForAdmin>>;
+export type AdminEarningEntry = AdminHostEarnings['items'][number];
+export type AdminEarningsReconciliation = Awaited<ReturnType<typeof reconcileEarnings>>;
+export type AdminEarningsIssue = AdminEarningsReconciliation['issues'][number];

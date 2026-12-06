@@ -230,7 +230,10 @@ export function PackageForm({ pkg }: { pkg: AdminCoinPackage | null }) {
           successMessage={isCreate ? 'Coin package created.' : 'Coin package updated.'}
           onSuccess={(data) => {
             const created = data as AdminCoinPackage | null;
-            if (isCreate && created?.packageId) router.push(`/admin/coin-packages/${created.packageId}`);
+            if (isCreate && created?.packageId) {
+              router.push(`/admin/coin-packages/${created.packageId}`);
+              return 'navigated';
+            }
           }}
           disabled={!canSave}
           disabledReason={!parsed.success ? 'Fix the highlighted fields first.' : 'Nothing has changed.'}

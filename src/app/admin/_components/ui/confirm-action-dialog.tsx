@@ -25,8 +25,12 @@ export type ConfirmActionDialogProps = {
   reason?: { field: 'reason' | 'note'; label: string; required: boolean; placeholder?: string; hint?: string };
   /** What will change, shown above the form (e.g. a before/after table). */
   details?: ReactNode;
-  /** Called with the endpoint's `data` after success (before the page refreshes). */
-  onSuccess?: (data: unknown) => void;
+  /**
+   * Called with the endpoint's `data` after success. Return `'navigated'` after starting a navigation
+   * (e.g. to a record just created): the dialog then skips refreshing the current page, which would
+   * otherwise cancel that navigation.
+   */
+  onSuccess?: (data: unknown) => void | 'navigated';
   /**
    * Optional checkboxes sent as an array under `field`, e.g. which KYC documents to request again.
    * Nothing selected omits the field, so the endpoint applies its own default.
@@ -109,8 +113,7 @@ export function ConfirmActionDialog(props: ConfirmActionDialogProps) {
     }
     dialogRef.current?.close();
     toast.show(props.successMessage);
-    props.onSuccess?.(result.data);
-    router.refresh();
+    if (props.onSuccess?.(result.data) !== 'navigated') router.refresh();
   }
 
   return (
